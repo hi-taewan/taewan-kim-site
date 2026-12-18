@@ -1,0 +1,233 @@
+<!doctype html><html lang=ko-KR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>OCI(Oracle Cloud Infrastructure) GPU VM 구성 · taewan.kim</title><meta name=description content="OCI에서 GPU 인스턴스를 만드는 과정을 사전 준비부터 실습합니다. VM에 접속해 NVIDIA 드라이버와 CUDA를 확인하고, Jupyter에서 TensorFlow GPU 테스트를 실행합니다."><link rel=canonical href=https://hi-taewan.github.io/taewan-kim-site/cloud/provisioning_gpu_vm_in_oci/><meta property="og:title" content="OCI(Oracle Cloud Infrastructure) GPU VM 구성 · taewan.kim"><meta property="og:description" content="OCI에서 GPU 인스턴스를 만드는 과정을 사전 준비부터 실습합니다. VM에 접속해 NVIDIA 드라이버와 CUDA를 확인하고, Jupyter에서 TensorFlow GPU 테스트를 실행합니다."><meta property="og:url" content="https://hi-taewan.github.io/taewan-kim-site/cloud/provisioning_gpu_vm_in_oci/"><meta property="og:type" content="article"><link rel=icon href=/taewan-kim-site/favicon.png><link rel=stylesheet href=/taewan-kim-site/css/site.min.38065a6062391d8ea3538cb496975742058f7494f3f0e1898e98a4688e382920.css integrity="sha256-OAZaYGI5HY6jU4y0lpdXQgWPdJTz8OGJjpikaI44KSA="></head><body><a class=skip-link href=#main-content>본문으로 건너뛰기</a><header class=site-header><div class="header-inner shell"><a class=brand href=/taewan-kim-site/><span class=brand-mark aria-hidden=true>tk</span><span>taewan.kim</span></a><nav class=site-nav aria-label="주 메뉴"><a href=/taewan-kim-site/>홈</a>
+<a href=/taewan-kim-site/activities/>대외 활동</a>
+<a href=/taewan-kim-site/tags/>태그</a>
+<a href=/taewan-kim-site/index.xml>RSS</a></nav></div></header><main id=main-content class="article-shell shell"><nav class=breadcrumb aria-label="현재 위치"><a href=/taewan-kim-site/>전체 글</a><span aria-hidden=true>/</span><span>Cloud</span></nav><article><header class=article-header><h1>OCI(Oracle Cloud Infrastructure) GPU VM 구성</h1><p>OCI에서 GPU 인스턴스를 만드는 과정을 사전 준비부터 실습합니다. VM에 접속해 NVIDIA 드라이버와 CUDA를 확인하고, Jupyter에서 TensorFlow GPU 테스트를 실행합니다.</p><div class=article-meta><span>김태완</span>
+<time datetime=2019-09-10>2019.09.10</time><ul class=card-tags aria-label=태그><li><a href=/taewan-kim-site/tags/oci/>#OCI</a></li></ul></div></header><div class=article-layout><aside class=article-side><div class=article-toc><h2>목차</h2><nav id=TableOfContents><ul><li><a href=#oci-gpu-지원-shape>OCI GPU 지원 Shape</a></li><li><a href=#oci-gpu-vm-생성-사전-준비>OCI GPU VM 생성: 사전 준비</a><ul><li><a href=#1-gpu-자원-할당-상태-확인>1. GPU 자원 할당 상태 확인</a></li><li><a href=#2-ssh-접속을-위한-key-pair-준비>2. SSH 접속을 위한 Key Pair 준비</a></li><li><a href=#3-gpu-인스턴스를-compartment-선정>3. GPU 인스턴스를 위한 컴파트먼트 선정</a></li><li><a href=#4-vcn-virtual-cloud-network-생성>4. VCN(Virtual Cloud Network) 생성</a></li></ul></li><li><a href=#gpu-vm-인스턴스-생성>GPU VM 인스턴스 생성</a></li><li><a href=#ssh-접근>SSH 접근</a><ul><li><a href=#gpu-vm-인스턴스-둘러보기>GPU VM 인스턴스 둘러보기</a></li></ul></li><li><a href=#머신러닝-환경-구성>머신러닝 환경 구성</a><ul><li><a href=#방화벽-포트-오픈>방화벽 포트 오픈</a></li><li><a href=#python-3-6-설치>Python 3.6 설치</a></li><li><a href=#anaconda-설치>Anaconda 설치</a></li><li><a href=#새로운-가상환경-만들기>새로운 가상환경 만들기</a></li><li><a href=#jupyter-설치>Jupyter 설치</a></li><li><a href=#jupyter-kernel-설치>Jupyter 커널 설치</a></li><li><a href=#tensorflow-gpu-버전-설치>TensorFlow GPU 버전 설치</a></li><li><a href=#jupyter-설정>Jupyter 설정</a></li><li><a href=#jupyter-실행-및-테스트-코드-실행>Jupyter 실행 및 테스트 코드 실행</a></li></ul></li><li><a href=#요약>요약</a></li><li><a href=#참고-자료>참고 자료</a></li></ul></nav></div><nav class="social-nav sidebar-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw aria-label=YouTube title=YouTube><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a></li><li><a class=social-link href=https://github.com/hi-taewan aria-label=GitHub title=GitHub><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg></a></li><li><a class=social-link href=https://x.com/iamtaewan aria-label=X title=X><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg></a></li></ul></nav></aside><div class=prose><figure><img alt="OCI(Oracle Cloud Infrastructure) GPU VM 구성" decoding=async loading=lazy src=media/01-post.jpg></figure><p>Oracle Cloud Infrastructure(OCI)에서는 NVIDIA Tesla P100과 V100 두 가지 GPU를 지원하며 이 두 GPU를 기반으로 총 6개<sup id=fnref:1><a href=#fn:1>1</a></sup>의 Shape을 제공합니다. 이 문서에서는 OCI GPU에 대한 소개와 VM 인스턴스를 만드는 방법을 정리합니다. 특히 다음과 같은 내용을 다룹니다.</p><ul><li>OCI에서 GPU를 제공하는 Shape에 대한 소개</li><li>GPU Shape을 선택하여 VM 인스턴스 생성 방법<ul><li>보안 설정</li></ul></li><li>Jupyter로 ML(Machine Learning)/DL(Deep Learning) 개발 환경 구성</li></ul><h2 id=oci-gpu-지원-shape>OCI GPU 지원 Shape</h2><p>OCI에서 제공하는 GPU Shape은 다음 테이블과 같이 정리할 수 있습니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>Shape</th><th>GPU 유형</th><th>GPU 수</th><th>OCPU 수</th><th>메모리(GB)</th><th>블록 스토리지</th><th>메모리(GB)</th><th>네트워크</th><th>GPU당 비용(Hr)</th></tr></thead><tbody><tr><td>VM.GPU2.1</td><td>NVIDIA Tesla P100</td><td>1</td><td>12</td><td>104</td><td>최대 1PB</td><td>8 Gbps</td><td>8 Gbps</td><td>$1.275</td></tr><tr><td>BM.GPU2.2</td><td>NVIDIA Tesla P100</td><td>2</td><td>28</td><td>192</td><td>최대 1PB</td><td>8 Gbps</td><td>2 x 25 Gbps</td><td>$1.275</td></tr><tr><td>VM.GPU3.1</td><td>NVIDIA Tesla V100</td><td>1</td><td>6</td><td>90</td><td>최대 1PB</td><td>8 Gbps</td><td>4 Gbps</td><td>$2.95</td></tr><tr><td>VM.GPU3.2</td><td>NVIDIA Tesla V100</td><td>2</td><td>12</td><td>180</td><td>최대 1PB</td><td>8 Gbps</td><td>8 Gbps</td><td>$2.95</td></tr><tr><td>VM.GPU3.4</td><td>NVIDIA Tesla V100</td><td>4</td><td>24</td><td>360</td><td>최대 1PB</td><td>8 Gbps</td><td>24.6 Gbps</td><td>$2.95</td></tr><tr><td>BM.GPU3.8</td><td>NVIDIA Tesla V100</td><td>8</td><td>52</td><td>768</td><td>최대 1PB</td><td>8 Gbps</td><td>2 x 25 Gbps</td><td>$2.95</td></tr></tbody></table></div><p>Shape 이름에서 “<strong>VM</strong>“은 가상 머신을 나타내고 “<strong>BM</strong>“은 Bare metal 서버를 의미합니다. Bare metal 서버는 사용자에게 서버 1대를 전용으로 제공하는 서비스입니다. 또한 “<strong>GPUX.Y</strong>“에서 X는 GPU 타입을 의미합니다. “<strong>1</strong>“은 Tesla P100이고 “<strong>2</strong>“는 Tesa V100을 나타냅니다. Y는 GPU 수입니다. 각 Shape은 GPU를 최소 1개에서 8개까지 사용합니다.</p><p>이 표에서 네트워크는 각 Shape이 사용 가능한 Network Bandwidth입니다. BM의 경우 25Gbps 2개를 지원합니다.</p><p>VM.GPU3.2, VM.GPU3.4 및 BM.GPU3.8은 “GPU Interconnect”로 NVLINK를 제공합니다. 여러 GPU를 사용하는 시스템은 PCIe 대역폭이 병목 지점이 될 수 있습니다. 이런 문제를 해결하고 더 빠르고, 더 확장 가능한 다중 프로세서 상호 연결을 지원하는 기술이 VNLINK입니다. VNLIKN는 여러 GPU 사이에 브릿지 역할을 하는 고속의 링크로 병렬 처리 성능을 높입니다.</p><p>GPU 사용 비용은 “사용한 GPU 개수 X 사용 시간”을 기준으로 책정됩니다. P100 사용료는 GPU 1장당 1시간 기준 1.25달러입니다. V100 사용료는 GPU 1장당 1시간 기준 2.95달러입니다.</p><div><p>이 가격은 List Price이며, 결재 방식 및 계약 기간에 따라서 별도 할인율이 적용됩니다.</p></div><p>OCI가 제공하는 6개 GPU Shape은 운영체제로 Oracle Linux 7.x와 Ubuntu 16.4를 사용할 수 있습니다.</p><div><p>Oracle Linux 7.6, Oracle Linux 7.7 및 Ubuntu 16.4로 VM 인스턴스를 생성하면 NVIDIA와 CUDA 드라이버가 기본적으로 설치되어 있습니다. Ubuntu 18.4와 같은 다른 OS로 VM을 생성하면 GPU는 마운트 되지만, NVIDIA와 CUDA 드라이버는 설치되어 있지 않습니다. 사용자가 직접 NVIDA 드라이버와 CUDA 드라이버를 설치해야 합니다.</p></div><h2 id=oci-gpu-vm-생성-사전-준비>OCI GPU VM 생성: 사전 준비</h2><p>OCI GPU VM을 만들기 위해서는 다음과 같은 사전 준비가 필요합니다.</p><ol><li>GPU 자원 할당 상태 확인</li><li>SSH 접속을 위한 Key Pair 준비<br></li><li>GPU VM을 프로비저닝할 Compartment 선정</li><li>VCN(Virtual Cloud Network) 생성</li></ol><h3 id=1-gpu-자원-할당-상태-확인>1. GPU 자원 할당 상태 확인</h3><p>GPU VM 인스턴스를 만들기 전에 현재 사용하는 계정이 GPU Shape을 사용할 수 있는지 확인해야 합니다. OCI 메인 페이지에서 다음 그림과 같이 햄버거 메뉴 버튼을 통해서 “Limits, Quotas and Limits”를 실행합니다. 이 메뉴로 이동한 페이지에서는 현재 리전(데이터 센터)에서 사용 가능한 자원 목록이 출력됩니다. 다음 그림과 같은 자원 목록에서 6개 GPU Shape의 자원 할당 상태를 확인 할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/02-010.jpg></p><p>위 그림의 자원 목록을 보면 현재 계정에 다음과 같은 자원이 할당되어 있는 것을 확인 할 수 있습니다.</p><ul><li>BM.GPU3.8: 2개</li><li>VM.GPU3.1: 5개</li><li>VM.GPU3.2: 5개</li><li>VM.GPU3.4: 4개</li></ul><p>“Limits, Quotas and Limits” 목록에 GPU 자원 할당이 없는 것으로 출력되면, 다음 그림과 같이 “Request a Service Limit Increase”를 이용하여 추가 자원 할당을 요청할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/03-020.jpg></p><h3 id=2-ssh-접속을-위한-key-pair-준비>2. SSH 접속을 위한 Key Pair 준비</h3><p>OIC VM 인스턴스를 만든 후, 사용자가 VM에 터미널 접근을 할 때 패스워드가 아닌 SSH Key Pair를 사용합니다. SSH Key Pair는 개인 키 (Private Key)와 공개 키(Public Key)로 구성됩니다. 개인 키는 사용자가 사용자의 컴퓨터에 보관되고 공개 키는 VM 인스턴스에 저장됩니다. 공개 키는 VM을 생성할 때 등록됩니다.</p><p>SSH 접속을 위한 Key Pair의 보안키를 새로 만들어야 한다면 다음 문서를 참조하여 준비하시기 바랍니다.</p><ul><li><a href=https://taewan.kim/post/ssh_key/>윈도우, 리눅스, 맥에서 ssh 보안키 생성: http://taewan.kim/post/ssh_key/[↗NW]</a></li></ul><p>위 문서를 참조하여 다음 두 개 파일을 준비합니다.</p><ul><li>개인 키 파일: oracloud_rsa</li><li>공개 키 파일: oracloud_rsa.pub</li></ul><h3 id=3-gpu-인스턴스를-compartment-선정>3. GPU 인스턴스를 위한 컴파트먼트 선정</h3><p>Compartment는 자원을 쉽게 관리하는 논리적인 묶음입니다. Tenancy가 생성되면 Root Compartment 하나가 만들어집니다. 관리자는 Root Compartment 아래에 새로운 Compartment를 디렉토리 구조로 추가할 수 있습니다. 인스턴스, 블록 스토리지, VCN, 서브넷 등 모든 OCI 자원을 생성할 때 반드시 Compartment를 지정해야 합니다. OCI는 Compartment 단위로 사용자 접근 정책을 관리합니다.</p><p>“<strong>Root Compartment</strong>“를 사용하는 것은, 관리적인 측면을 고려할 때 바람직하지 않습니다. 별도로 Compartment를 만들어 사용하는 것이 좋습니다.</p><p>Compartment를 새로 만들어야 한다면 다음 그림과 같이 새로운 Compartment를 생성합니다. OCI 메인 페이지의 “<strong>햄버거 아이콘 -> Identity -> Compartments</strong>” 메뉴를 통해서 Compartments 관리 페이지로 이동합니다. 아래 그림에서는 “sandbox” Compartment를 만들었습니다. 본 문서에서는 “sandbox” Compartment에 모든 OCI 자원을 만들 것입니다.</p><p><img alt decoding=async loading=lazy src=media/04-040.jpg></p><h3 id=4-vcn-virtual-cloud-network-생성>4. VCN(Virtual Cloud Network) 생성</h3><p>이 절에서는 GPU 인스턴스를 위한 VCN을 만들고, 외부에서 접속할 수 있도록 8888 포트<sup id=fnref:2><a href=#fn:2>2</a></sup>를 외부에 공개하는 설정을 추가할 것입니다.</p><p>다음 그림의 메뉴 패스로 VCN 관리 페이지로 이동하고 새로운 VCN을 만들 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/05-050.jpg></p><p>다음 그림과 같이 “Create Virtual Cloud Network” 생성 팝업에서 VCN 이름을 입력하고 사용할 Compartment를 지정합니다. 그리고 “CREATE VIRTUAL CLOUD NETWORK PLUS RELATED RESOURCES”를 선택합니다. 이 옵션을 선택하면 VCN을 만들 때, 이 VCN과 관련된 Internet Gateway, Route Table, AD 별 서브넷이 한꺼번에 생성됩니다.</p><p><img alt decoding=async loading=lazy src=media/06-060.jpg></p><p>“CREATE VIRTUAL CLOUD NETWORK PLUS RELATED RESOURCES”을 선택하면 “Create Virtual Cloud Network” 생성 팝업에 다음과 같은 내용이 출력됩니다. 아래의 “create virtual cloud network” 버튼을 클릭하면 VCN이 생성됩니다.</p><p><img alt decoding=async loading=lazy src=media/07-070.png>
+<img alt decoding=async loading=lazy src=media/08-080.jpg></p><p>앞에서 만든 “<strong>gpuvcn</strong>“에 8888 포트를 오픈하는 Ingress Rule을 추가해야 합니다. 이 설정을 위해서 Network의 Virtual Cloud Network의 상세 페이지에서 gpuvcn을 선택한 후, 해당 VCN의 “default security list”에 Ingress Rule을 추가합니다.</p><p><img alt decoding=async loading=lazy src=media/09-090.jpg></p><p>위 그림에서 “Add Ingress Rule” 클릭하면 다음과 같은 “Add Ingress Rule” 생성 팝업이 나타납니다. 이 팝업에 다음과 같이 “Source CIDR”과 “Destination Port Range”를 설정하고 “Add Ingress Rule” 버튼을 클릭하면 Ingress Rule이 생성됩니다. 이 Ingress Rule을 통해서 외부 컴퓨터가 앞으로 생성할 GPU VM에 접속할 수 있게 됩니다.</p><p><img alt decoding=async loading=lazy src=media/10-100.jpg></p><p>위 그림과 같이 Ingress Rule이 정상적으로 등록되면, 다음과 같이 “Security List”에 새로 등록된 Ingress Rule이 출력됩니다. 위 그림에서 Jupyter를 위한 8888 포트와 ssh 접속을 위한 22번 포트가 오픈된 것을 확인 할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/11-110.jpg></p><p>이것으로 GPU VM 인스턴스 생성을 위한 준비 작업이 완료되었습니다. 이제 GPU VM을 만들고 관련 개발 환경을 구성해볼 것입니다.</p><h2 id=gpu-vm-인스턴스-생성>GPU VM 인스턴스 생성</h2><p>다음 그림과 같이 “<strong>햄버거 메뉴 버튼 -> Compute -> Instance</strong>” 메뉴 패스로 VM 인스턴스 관리 페이지로 이동합니다. 이 페이지에서 sandbox 컴파트먼트를 선택하고 “Create Instance” 버튼을 클릭하면 “Create Compute Instance” 페이지로 이동합니다.</p><p><img alt decoding=async loading=lazy src=media/12-120.jpg></p><p>앞으로 다음과 같은 환경에서 GPU VM 인스턴스를 만들 것입니다.</p><ul><li>리전: Asburn</li><li>AD: AD 2</li><li>Shape: VM.GPU3.2</li><li>운영체제: Oracle Linux 7.6</li><li>VCN: gpuvcn</li><li>Compartment: sandbox</li></ul><p>다음 그림과 같이 각 항목을 설정하고 “create” 버튼을 클릭하면 인스턴스가 생성됩니다.</p><p><img alt decoding=async loading=lazy src=media/13-130.jpg>
+<img alt decoding=async loading=lazy src=media/14-150.jpg>
+<img alt decoding=async loading=lazy src=media/15-160.jpg></p><p>VM 인스턴스 생성 시간은 약 1분 정도 소요됩니다.</p><p><img alt decoding=async loading=lazy src=media/16-170.jpg></p><p>위 그림의 “Primary VNIC Information” 섹션에서 “Public IP Address”로 부터 공개 IP를 확인할 수 있습니다.</p><ul><li>Puboic IP: 132.145.209.180</li></ul><h2 id=ssh-접근>SSH 접근</h2><p>이제 GPU VM 인스턴스는 생성되었습니다. 앞에서 준비한 SSH Key pair의 개인 키를 이용하여 VM에 접근할 수 있습니다.</p><blockquote><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>ssh -i &lt;private key 파일 위치&gt; opc@&lt;Puboic IP&gt;
+</code></pre></div></blockquote><p>공개 IP(Public IP)가 “132.145.209.180” 일 때, 다음 그림과 같이 ssh로 접속할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/17-180.jpg></p><div><p>OCI에서 Oracle Linux의 기본 User는 “<strong>opc</strong>“이고 Ubuntu의 기본 User는 “<strong>ubuntu</strong>“입니다. VM의 운영체제로 Ubuntu 16.04 선택했다면 <code>ssh -i &lt;private key 파일 위치> ubuntu@&lt;Puboic IP></code> 명령으로 접속하면 됩니다.</p></div><h3 id=gpu-vm-인스턴스-둘러보기>GPU VM 인스턴스 둘러보기</h3><p>GPU VM 인스턴스에는 디폴트로 NVIDIA 드라이버와 CUDA 드라이버가 설치되어 있습니다.</p><p>다음 명령으로 NVIDIA GUP 마운트 상태를 확인 할 수 있습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@gpuvm01 ~]$ lspci | grep -i nvidia
+00:04.0 3D controller: NVIDIA Corporation GV100GL [Tesla V100 SXM2 16GB] (rev a1)
+00:05.0 3D controller: NVIDIA Corporation GV100GL [Tesla V100 SXM2 16GB] (rev a1)
+[opc@gpuvm01 ~]$
+</code></pre></div><p>다음 명령으로 설치된 NVIDIA 드라이버 버전을 확인 할 수 있습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@gpuvm01 ~]$ cat /proc/driver/nvidia/version
+NVRM version: NVIDIA UNIX x86_64 Kernel Module  418.67  Sat Apr  6 03:07:24 CDT 2019
+GCC version:  gcc version 4.8.5 20150623 (Red Hat 4.8.5-36.0.1) (GCC)
+[opc@gpuvm01 ~]$
+</code></pre></div><p>다음 명령으로 설치된 CUDA 드라이버 버전을 확인 할 수 있습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@gpuvm01 ~]$ cat /usr/local/cuda/version.txt
+CUDA Version 10.1.168
+[opc@gpuvm01 ~]$
+</code></pre></div><p>또한 <code>nvidia-smi</code> 도 기본 설치되어 제공됩니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@gpuvm01 ~]$ nvidia-smi
+Wed Sep 11 07:59:18 2019
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 418.67       Driver Version: 418.67       CUDA Version: 10.1     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|===============================+======================+======================|
+|   0  Tesla V100-SXM2...  Off  | 00000000:00:04.0 Off |                    0 |
+| N/A   45C    P0    41W / 300W |      0MiB / 16130MiB |      0%      Default |
++-------------------------------+----------------------+----------------------+
+|   1  Tesla V100-SXM2...  Off  | 00000000:00:05.0 Off |                    0 |
+| N/A   43C    P0    40W / 300W |      0MiB / 16130MiB |      0%      Default |
++-------------------------------+----------------------+----------------------+
+
++-----------------------------------------------------------------------------+
+| Processes:                                                       GPU Memory |
+|  GPU       PID   Type   Process name                             Usage      |
+|=============================================================================|
+|  No running processes found                                                 |
++-----------------------------------------------------------------------------+
+[opc@gpuvm01 ~]$
+</code></pre></div><p>마지막으로 OpenJDK 1.8.0_222 버전과 Python 2.7 버전이 설치되어 있습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@gpuvm01 ~]$ java -version
+openjdk version "1.8.0_222"
+OpenJDK Runtime Environment (build 1.8.0_222-b10)
+OpenJDK 64-Bit Server VM (build 25.222-b10, mixed mode)
+[opc@gpuvm01 ~]$
+</code></pre></div><div><p>OCI IaaS의 모든 VM에서는 Oracle Java와 GraalVM Enterprise Edition을 자유롭게 사용할 수 있습니다. 필요할 경우 Oracle Java와 GraalVM EE를 설치 및 사용이 가능하고 정식 서포트를 받을 수 있습니다.</p></div><h2 id=머신러닝-환경-구성>머신러닝 환경 구성</h2><p>이제 부터 ssh로 VM 인스턴스에 접근한 상태에서 Jupyter 기반 머신러밍 환경을 구성합니다.</p><h3 id=방화벽-포트-오픈>방화벽 포트 오픈</h3><p>이제 운영체제가 관리하는 방화벽에 8888 포트를 오픈합니다. Oracle Linux 7.x를 사용하는 VM 인스턴스는 방화벽을 관리하는 firewalld 데몬을 사용합니다. 그릭고 firewall-cmd 명령으로 방화벽을 관리합니다. Oracle Linux 7.x를 사용하는 VM에서는 다음 명령을 사용하여 8888 포트를 오픈합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo firewall-cmd --zone=public --add-port=8888/tcp --permanent
+sudo firewall-cmd --reload
+</code></pre></div></blockquote><p>ssh로 접속한 VM에서 실행한 명령은 다음과 같습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@gpuvm01 ~]$ sudo firewall-cmd --zone=public --add-port=8888/tcp --permanent
+success
+[opc@gpuvm01 ~]$ sudo firewall-cmd --reload
+success
+[opc@gpuvm01 ~]$
+</code></pre></div><h3 id=python-3-6-설치>Python 3.6 설치</h3><p>Oracle Linux 7.X에서는 다음 명령을 실행하여 python 3.6을 설치합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo yum install -y oracle-epel-release-el7
+sudo yum install -y python36
+</code></pre></div></blockquote><h3 id=anaconda-설치>Anaconda 설치</h3><p>아래 URL에서 제공하는 Anaconda 최신 버전을 다운로드한 다음에 설치합니다.</p><ul><li><a href=https://repo.continuum.io/archive/>https://repo.continuum.io/archive/</a></li></ul><p>2019년 9월 현재 최신 버전은 “Anaconda2-2019.07-Linux-x86_64.sh” 입니다. 이 파일을 다운로드하고 설치합니다.</p><p>다음 wget 명령을 수행하여 최신 Anaconda 배포본을 다운로드합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>wget https://repo.continuum.io/archive/Anaconda3-2019.07-Linux-x86_64.sh
+</code></pre></div></blockquote><p>실제 실행한 로그는 다음과 같습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@gpuvm01 ~]$ wget https://repo.continuum.io/archive/Anaconda3-2019.07-Linux-x86_64.sh
+--2019-09-11 11:59:11--  https://repo.continuum.io/archive/Anaconda3-2019.07-Linux-x86_64.sh
+Resolving repo.continuum.io (repo.continuum.io)... 104.18.200.79, 104.18.201.79, 2606:4700::6812:c84f, ...
+Connecting to repo.continuum.io (repo.continuum.io)|104.18.200.79|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 541906131 (517M) [application/x-sh]
+Saving to: 'Anaconda3-2019.07-Linux-x86_64.sh'
+
+100%[============================================&gt;] 499,266,771  105MB/s   in 4.7s
+
+2019-09-11 11:41:07 (101 MB/s) - 'Anaconda3-2019.07-Linux-x86_64.sh' saved [499266771/499266771]
+
+[opc@gpuvm01 ~]$
+</code></pre></div><p>다운드로한 스크립트를 다음 명령으로 실행하여 Anaconda를 설치합니다. 그리고 PATH 환경변수를 수정하고 활성화합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>bash ./Anaconda3-2019.07-Linux-x86_64.sh -b
+echo 'export PATH="$HOME/anaconda3/bin:$PATH"' &gt;&gt; $HOME/.bashrc
+source ~/.bashrc
+</code></pre></div></blockquote><p>다음 명령을 실행하여 conda가 최신 버전으로 업데이트됩니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>conda update -n base -c defaults conda
+</code></pre></div></blockquote><p>실제 실행한 결과는 다음과 같습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@gpuvm01 ~]$ conda --version
+conda 4.7.10
+[opc@gpuvm01 ~]$ conda update -n base -c defaults conda
+Collecting package metadata (current_repodata.json): done
+Solving environment: done
+
+## Package Plan ##
+
+  environment location: /home/opc/anaconda3
+
+  added / updated specs:
+    - conda
+
+
+The following packages will be downloaded:
+
+    package                    |            build
+    ---------------------------|-----------------
+    conda-4.7.11               |           py37_0         2.8 MB
+    ------------------------------------------------------------
+                                           Total:         2.8 MB
+
+The following packages will be UPDATED:
+
+  conda                                       4.7.10-py37_0 --&gt; 4.7.11-py37_0
+
+
+Proceed ([y]/n)? yn
+Invalid choice: yn
+Proceed ([y]/n)? y
+
+
+Downloading and Extracting Packages
+conda-4.7.11         | 2.8 MB    | ############################################### | 100%
+Preparing transaction: done
+Verifying transaction: done
+Executing transaction: done
+[opc@gpuvm01 ~]$ conda --version
+conda 4.7.11
+[opc@gpuvm01 ~]$
+</code></pre></div><p><code>conda activate</code> 명령을 사용하기 위해서 다음 명령을 실행하여 <code>.bashrc</code> 파일을 업데이트합니다. 그리고 source 명령을 실행하여 .bashrc 설정을 현재 세션에 반영합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>conda init bash
+source ~/.bashrc
+</code></pre></div></blockquote><p>위 명령의 실제 실행한 결과는 다음과 같습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@gpuvm01 ~]$ conda init bash
+no change     /home/opc/anaconda3/condabin/conda
+no change     /home/opc/anaconda3/bin/conda
+no change     /home/opc/anaconda3/bin/conda-env
+no change     /home/opc/anaconda3/bin/activate
+no change     /home/opc/anaconda3/bin/deactivate
+no change     /home/opc/anaconda3/etc/profile.d/conda.sh
+no change     /home/opc/anaconda3/etc/fish/conf.d/conda.fish
+no change     /home/opc/anaconda3/shell/condabin/Conda.psm1
+no change     /home/opc/anaconda3/shell/condabin/conda-hook.ps1
+no change     /home/opc/anaconda3/lib/python3.7/site-packages/xontrib/conda.xsh
+no change     /home/opc/anaconda3/etc/profile.d/conda.csh
+modified      /home/opc/.bashrc
+
+==&gt; For changes to take effect, close and re-open your current shell. &lt;==
+
+[opc@gpuvm01 ~]$ source ~/.bashrc
+(base) [opc@gpuvm01 ~]$
+</code></pre></div><h3 id=새로운-가상환경-만들기>새로운 가상환경 만들기</h3><p>다음 명령을 실행하여 ‘<strong>sandbox</strong>’ 가상 환경을 만듭니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>conda create --name sandbox
+</code></pre></div></blockquote><p>위 명령의 실제 실행한 결과는 다음과 같습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>(base) [opc@gpuvm01 ~]$ conda create --name sandbox
+Collecting package metadata (current_repodata.json): done
+Solving environment: done
+
+## Package Plan ##
+
+  environment location: /home/opc/anaconda3/envs/sandbox
+
+
+
+Proceed ([y]/n)?  y
+
+Preparing transaction: done
+Verifying transaction: done
+Executing transaction: done
+#
+# To activate this environment, use
+#
+#     $ conda activate sandbox
+#
+# To deactivate an active environment, use
+#
+#     $ conda deactivate
+
+(base) [opc@gpuvm01 ~]$
+</code></pre></div><p>sandbox 가상환경을 활성화할 때는 다음 명령을 사용합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>conda activate sandbox
+</code></pre></div></blockquote><p>sandbox 가상환경을 비활성화시킬 때는 다음 명령을 사용합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>conda deactivate
+</code></pre></div></blockquote><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>(base) [opc@gpuvm01 ~]$ conda activate sandbox
+(sandbox) [opc@gpuvm01 ~]$ conda deactivate
+(base) [opc@gpuvm01 ~]$
+</code></pre></div><h3 id=jupyter-설치>Jupyter 설치</h3><p>sandbox 가상 환경을 활성화하고 다음 명령을 실행하여 Jupyter를 설치합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>conda activate sandbox
+conda install notebook
+</code></pre></div></blockquote><h3 id=jupyter-kernel-설치>Jupyter 커널 설치</h3><p>다음 명령을 실행하여 ipykernel을 설치하고 Python 3.6 커널을 생성합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo python3.6 -m pip install ipykernel
+sudo python3.6 -m ipykernel install \
+  --name python3.6 --display-name "Python 3.6" \
+  --prefix /home/opc/anaconda3/envs/sandbox
+</code></pre></div></blockquote><p>위 명령에서 “\” 문자는 명령이 종료되지 않고 다음 줄로 연결된다는 의미입니다. 위 명령은 2개의 명령입니다. 위 명령은 다음과 같이 실행됩니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>(sandbox) [opc@gpuvm01 ~]$ sudo python3.6 -m pip install ipykernel
+WARNING: Running pip install with root privileges is generally not a good idea. Try `__main__.py install --user` instead.
+Collecting ipykernel
+  Downloading https://files.pythonhosted.org/packages/d4/16/43f51f65a8a08addf04f909a0938b06ba1ee1708b398a9282474531bd893/ipykernel-5.1.2-py3-none-any.whl (116kB)
+    100% |################################| 122kB 7.1MB/s
+//로그 생략
+Successfully installed backcall-0.1.0 decorator-4.4.0 ipykernel-5.1.2 ipython-7.8.0 ipython-genutils-0.2.0 jedi-0.15.1 jupyter-client-5.3.1 jupyter-core-4.5.0 parso-0.5.1 pexpect-4.7.0 pickleshare-0.7.5 prompt-toolkit-2.0.9 ptyprocess-0.6.0 pygments-2.4.2 python-dateutil-2.8.0 pyzmq-18.1.0 six-1.12.0 tornado-6.0.3 traitlets-4.3.2 wcwidth-0.1.7
+(sandbox) [opc@gpuvm01 ~]$
+(sandbox) [opc@gpuvm01 ~]$ sudo python3.6 -m ipykernel install \
+&gt;   --name python3.6 --display-name "Python 3.6" \
+&gt;   --prefix /home/opc/anaconda3/envs/sandbox
+[InstallIPythonKernelSpecApp] WARNING | Installing to /home/opc/anaconda3/envs/sandbox/share/jupyter/kernels, which is not in ['/root/.local/share/jupyter/kernels', '/usr/local/share/jupyter/kernels', '/usr/share/jupyter/kernels', '/root/.ipython/kernels']. The kernelspec may not be found.
+Installed kernelspec python3.6 in /home/opc/anaconda3/envs/sandbox/share/jupyter/kernels/python3.6
+(sandbox) [opc@gpuvm01 ~]$
+</code></pre></div><h3 id=tensorflow-gpu-버전-설치>TensorFlow GPU 버전 설치</h3><p>다음 명령을 수행하여 TensorFlow GPU 버전을 설치합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo python3.6 -m pip install tensorflow-gpu
+</code></pre></div></blockquote><h3 id=jupyter-설정>Jupyter 설정</h3><p>다음 명령으로 Jupyter에 설정 파일을 생성합니다. 그리고 몇 가지 간단한 설정을 추가합니다. 그 다음 Jupyter 로그인에 사용할 패스워드를 등록할 것입니다. 다음 명령을 실행하여 Jupyter 설정 파일을 생성합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>jupyter notebook --generate-config
+</code></pre></div></blockquote><p>위 명령을 실행하면 다음 파일이 만들어집니다.</p><ul><li>/home/opc/.jupyter/jupyter_notebook_config.py</li></ul><p>위 명령은 다음과 같이 실행됩니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>(sandbox) [opc@gpuvm01 ~]$ jupyter notebook --generate-config
+Writing default config to: /home/opc/.jupyter/jupyter_notebook_config.py
+(sandbox) [opc@gpuvm01 ~]$
+</code></pre></div><p><code>/home/opc/.jupyter/jupyter_notebook_config.py</code> 파일을 열고 다음 코드를 마지막에 추가합니다.</p><blockquote><div class=code-block data-code-block data-language=python><div class=code-header><span>Python</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>c = get_config()
+c.NotebookApp.ip = '0.0.0.0'
+c.NotebookApp.open_browser = False
+c.NotebookApp.port = 8888
+</code></pre></div></blockquote><p>다음 명령을 입력하여 Jupyter 로그인 패스워드를 설정합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>jupyter notebook password
+</code></pre></div></blockquote><p>위 명령은 다음과 같이 실행됩니다. 아래 실행에서는 패스워드로 “<strong>Welcome1</strong>“을 설정했습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>(sandbox) [opc@gpuvm01 ~]$ jupyter notebook password
+Enter password:
+Verify password:
+[NotebookPasswordApp] Wrote hashed password to /home/opc/.jupyter/jupyter_notebook_config.json
+(sandbox) [opc@gpuvm01 ~]$
+</code></pre></div><h3 id=jupyter-실행-및-테스트-코드-실행>Jupyter 실행 및 테스트 코드 실행</h3><p>다음 명령을 입력하여 Jupyter를 실행합니다.</p><blockquote><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>jupyter notebook
+</code></pre></div></blockquote><p>위 명령은 다음과 같이 실행됩니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>(sandbox) [opc@gpuvm01 ~]$ jupyter notebook
+[I 14:22:16.346 NotebookApp] Writing notebook server cookie secret to /home/opc/.local/share/jupyter/runtime/notebook_cookie_secret
+[I 14:22:16.548 NotebookApp] Serving notebooks from local directory: /home/opc
+[I 14:22:16.548 NotebookApp] The Jupyter Notebook is running at:
+[I 14:22:16.548 NotebookApp] http://gpuvm01:8888/
+[I 14:22:16.548 NotebookApp] Use Control-C to stop this server and shut down all kernels (twice to skip confirmation).
+</code></pre></div><p>위에서 Jupyter Notebook을 실행하면, 브라우저에서 VM의 Public IP의 8888포트로 접근하여 앞에서 설정한 패스워드로 로그인합니다.</p><p><img alt decoding=async loading=lazy src=media/18-190.jpg></p><p>Jupyter에 로그인했으면 Notebook을 하나 만들고 다음 코드를 실행합니다.</p><blockquote><div class=code-block data-code-block data-language=python><div class=code-header><span>Python</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>import tensorflow as tf
+from time import strftime, localtime, time
+
+tf.set_random_seed(42)
+A = tf.random_normal([10000,10000])
+B = tf.random_normal([10000,10000])
+
+def check():
+    start_time = time()
+    print('Starting at {}...'.format(strftime('%H:%M:%S', localtime(start_time))))
+    with tf.Session() as sess:
+        sess.run(tf.reduce_sum(tf.matmul(A,B)))
+    finish_time = time()
+    elapsed_time = finish_time - start_time
+    print('Done! It took {:.3f} seconds'.format(elapsed_time))
+
+check()
+</code></pre></div></blockquote><p>위 코드는 크기가 (10,000 X 10,000)인 두 행렬 (요소가 1억 개인 행렬)을 만들고, 두 행렬의 행렬 곱을 수행한 결과 행렬의 모든 요소를 합하는 코드입니다. 이 코드를 Tesla V100 GPU 1장을 사용하는 VM.GPU3.1에서 실행하면 약 3~4초가 걸립니다.</p><p>다음 그림은 위 코드를 VM.GPU3.2 Shape의 VM (Tesla V100 GPU 2개)에서 실행한 결과입니다. VM.GPU3.2 VM에서 이 코드를 처리하는 데 1.98초가 걸렸습니다.</p><p><img alt decoding=async loading=lazy src=media/19-200.jpg></p><h2 id=요약>요약</h2><p>지금까지 운영 체제로 Oracle Linux 7.X를 사용하는 OCI GPU VM을 만들었습니다. 그리고 딥러닝 수행을 위한 Jupyter 환경을 구성해 보았습니다. 그리고 마지막으로 Jupyter에서 1억개 요소를 갖는 두 행렬의 행렬곱 연산하고 모든 요소를 합하는 코드를 수행해 보았습니다.</p><p>OCI에서 GPU VM을 만들고 관련 보안 설정과 관련 소프트웨어를 설치하는 과정을 Ansible 혹은 Terraform으로 인프라 구성을 자동화 할 수 있습니다.</p><p>다음 주제로 Terrform을 이용하여 GPU VM 구성을 자동화하는 기법을 다루겠습니다.</p><h2 id=참고-자료>참고 자료</h2><ul><li><a href=https://thekoguryo.github.io/oci/chapter06/1/>thekoguryo.github.io 블로그: OCI Compartment[↗NW]</a></li><li><a href=https://docs.oracle.com/en/solutions/machine-learning-sandbox/index.html>Build a machine learning sandbox on Oracle Cloud[↗NW]</a></li><li><a href=https://docs.cloud.oracle.com/iaas/Content/Compute/References/ngcimage.htm>Using NVIDIA GPU Cloud with Oracle Cloud Infrastructure[↗NW]</a></li><li><a href=https://waslleysouza.com.br/2019/01/installing-anaconda-in-oci-gpu-instance/>Installing Anaconda in OCI GPU instance[↗NW]</a></li></ul><div><hr><ol><li id=fn:1>OCI는 2019년 9월 10일 기준으로 6개의 shape을 제공합니다.
+<a href=#fnref:1><sup>[return]</sup></a></li><li id=fn:2>8888 포트는 Jupyter가 사용하는 기본 포트입니다.
+<a href=#fnref:2><sup>[return]</sup></a></li></ol></div></div></div><footer class=post-footer><nav class=post-tags aria-label="글 태그"><span aria-hidden=true>태그</span><ul class=card-tags><li><a href=/taewan-kim-site/tags/oci/ rel=tag>#OCI</a></li></ul></nav><section class=post-author aria-labelledby=post-author-name><img src=/taewan-kim-site/images/taewan-kim-author.jpg width=354 height=348 alt loading=lazy decoding=async><div><p class=post-author-label>작성자</p><h2 id=post-author-name>김태완</h2><p class=post-author-bio>1999년부터 Java, 미들웨어, 데이터베이스, 클라우드, 인공지능 기술을 다뤄 왔습니다. 이 블로그에는 클라우드, 데이터 플랫폼, 생성형 AI와 에이전트를 다루며 얻은 경험을 기록합니다.</p><a class=post-author-email href=mailto:iamtaewan@gmail.com>iamtaewan@gmail.com</a></div></section><aside class=post-note aria-labelledby=post-note-title><h2 id=post-note-title>개인 견해 안내</h2><p>이 저작물은 Oracle과 관계없이 개인으로서 개인의 시간을 할애하여 작성된 글 입니다. 본 글의 내용, 입장, 예측은 Oracle을 공식적으로 절대 대변하지 않습니다.</p></aside><nav class=post-neighbors aria-label="이전 및 다음 글"><a rel=prev href=/taewan-kim-site/graalvm/how_to_install_graalvm_with_brew/><span>← 이전 글</span><strong>brew로 GraalVM 설치</strong></a>
+<a rel=next href=/taewan-kim-site/cloud/how_to_register_free_tier_account/><span>다음 글 →</span><strong>새로운 Oracle Cloud 프로모션: Free Tier</strong></a></nav></footer></article></main><script type=module src=/taewan-kim-site/js/code.4b997e3250f176ec063cd05364f0a80a9d71ed56883fc1d72c97622e13583494.js integrity="sha256-S5l+MlDxduwGPNBTZPCoCp1x7VaIP8HXLJdiLhNYNJQ="></script><footer class=site-footer><div class="shell footer-inner"><a class=footer-brand href=/taewan-kim-site/>taewan.kim</a><nav class="social-nav footer-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+<span>YouTube</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://github.com/hi-taewan><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg>
+<span>GitHub</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://x.com/iamtaewan><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg>
+<span>X</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li></ul></nav><span>© 2026 김태완</span></div></footer></body></html>

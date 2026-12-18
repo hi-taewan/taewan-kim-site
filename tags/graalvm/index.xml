@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Graalvm on taewan.kim</title><link>https://hi-taewan.github.io/taewan-kim-site/tags/graalvm/</link><description>Recent content in Graalvm on taewan.kim</description><generator>Hugo</generator><language>ko-KR</language><lastBuildDate>Fri, 22 Nov 2019 01:28:14 +0900</lastBuildDate><atom:link href="https://hi-taewan.github.io/taewan-kim-site/tags/graalvm/index.xml" rel="self" type="application/rss+xml"/><item><title>command not found: native-image</title><link>https://hi-taewan.github.io/taewan-kim-site/graalvm/not_found_native-image_graalvm/</link><pubDate>Fri, 22 Nov 2019 01:28:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/graalvm/not_found_native-image_graalvm/</guid><description>&lt;p&gt;&lt;img src="https://hi-taewan.github.io/taewan-kim-site/graalvm/not_found_native-image_graalvm/post-cover.webp" alt="GraalVM에서 native-image 명령을 찾을 수 없다는 오류"&gt;&lt;/p&gt;
+&lt;p&gt;GraalVM의 &lt;code&gt;native-image&lt;/code&gt;는 &lt;code&gt;javac&lt;/code&gt;로 컴파일한 클래스 파일이나 JAR 파일을 운영체제에서 직접 실행할 수 있는 네이티브 실행 파일로 만듭니다.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://hi-taewan.github.io/taewan-kim-site/graalvm/not_found_native-image_graalvm/native-image-overview.webp" alt="GraalVM의 Native Image 기능 소개"&gt;&lt;/p&gt;
+&lt;p&gt;2019년 11월 당시 Native Image는 Early Adopter 기술이었으며, 이 글에서 다루는 GraalVM Community Edition(CE)과 Enterprise Edition(EE)의 기본 배포본에 &lt;code&gt;native-image&lt;/code&gt; 실행 파일이 포함되어 있지 않았습니다.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;이 글의 &lt;code&gt;gu&lt;/code&gt; 설치 절차는 GraalVM 19.3 기준입니다. GraalVM for JDK 21에서는 설치 디렉터리의 &lt;code&gt;bin&lt;/code&gt;에서 &lt;code&gt;native-image&lt;/code&gt;를 확인할 수 있습니다. &lt;a href="https://www.graalvm.org/jdk21/reference-manual/native-image/"&gt;GraalVM for JDK 21의 Native Image 문서&lt;/a&gt;&lt;/p&gt;</description></item><item><title>Oracle MCD 2019 발표 자료: Cloud Native Java: GraalVM</title><link>https://hi-taewan.github.io/taewan-kim-site/graalvm/mcd2019_presentation/</link><pubDate>Sun, 17 Nov 2019 01:28:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/graalvm/mcd2019_presentation/</guid><description>&lt;figure&gt;
+&lt;img alt="Oracle MCD 2019 발표문서: Cloud Native Java: GraalVM" decoding="async" loading="lazy" src="media/01-head.jpg"/&gt;
+&lt;/figure&gt;
+&lt;p&gt;2019년 11월 19일 &lt;strong&gt;Oracle MCD(Modern Cloud Day) Seoul 2019&lt;/strong&gt;에서 발표한 GraalVM 발표 자료입니다. GraalVM에 대한 전반적인 소개와 AOT Native Image에 대해서 다룹니다. GraalVM이 지향하는 방향을 소개하는 입문자용 문서입니다. 마지막 부분에 Native Image의 PGO(Profile-Guided Optimization)과 grGraal에 대한 내용을 다룹니다.&lt;/p&gt;
+&lt;iframe allowfullscreen="" height="570px" loading="lazy" src="https://www.slideshare.net/TaewanKim/slideshelf" title="SlideShare 발표 자료" width="760px"&gt;&lt;/iframe&gt;</description></item><item><title>GraalVM 버전 공개 및 버전 관리 원칙</title><link>https://hi-taewan.github.io/taewan-kim-site/graalvm/graal_version_management/</link><pubDate>Fri, 15 Nov 2019 01:28:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/graalvm/graal_version_management/</guid><description>&lt;figure&gt;
+&lt;img alt="GraalVM 버전 공개 및 버전 관리 원칙" decoding="async" loading="lazy" src="media/01-header.png"/&gt;
+&lt;/figure&gt;
+&lt;p&gt;GraalVM은 표준 자바인 OpenJDK와 Oracle Java를 확장하여 자바의 새로운 가능성을 만드는 기술 체계입니다. GraalVM은 정해진 패턴과 일정으로 새로운 버전을 공개하는 GraalVM 버전 공개 체계를 갖고 있습니다. 따라서 새로운 버전 공개와 향후 작업 일정을 계획하기 좋습니다. GraalVM이 제공하는 버전 체계와 신규 버전 배포 주기 및 정책을 정리합니다.&lt;/p&gt;
+&lt;p&gt;GraalVM은 분기별로 새로운 버전을 공개합니다. GraalVM이 새로운 버전을 공개하는 릴리스 유형으로는 Major Release, CPU(Critical Patch Update) Release, CPU LTS Release 세 가지가 있습니다. 각 유형별로 버전 발표 주기를 달리하며, 3개월 단위와 1년 단위 버전 관리 체계를 제공합니다. 모든 새로운 버전은 github의 graalvm 계정에 포함된 graalvm-ce-builds 레파지터리(GraalVM CE)와 oracle.com(GraalVM EE)에서 공개됩니다.&lt;/p&gt;</description></item><item><title>brew로 GraalVM 설치</title><link>https://hi-taewan.github.io/taewan-kim-site/graalvm/how_to_install_graalvm_with_brew/</link><pubDate>Wed, 04 Sep 2019 01:28:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/graalvm/how_to_install_graalvm_with_brew/</guid><description>&lt;figure&gt;
+&lt;img alt="brew로 GraalVM설치" decoding="async" loading="lazy" src="media/01-010.jpg"/&gt;
+&lt;/figure&gt;
+&lt;p&gt;graalvm팀이 최근에 Homebrew&lt;sup id="fnref:1"&gt;&lt;a href="#fn:1"&gt;1&lt;/a&gt;&lt;/sup&gt; 지원을 위한 github repository를 공개했습니다.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/graalvm/homebrew-tap"&gt;https://github.com/graalvm/homebrew-tap&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id="brew를-이용한-graal-설치"&gt;Brew를 이용한 Graal 설치&lt;/h2&gt;
+
+&lt;p&gt;이제 OS X에서 brew로 GraalVM CE버전을 설치할 수 있습니다. 설치 명령은 다음과 같습니다.&lt;/p&gt;
+&lt;div class="code-block" data-code-block="" data-language="bash"&gt;&lt;div class="code-header"&gt;&lt;span&gt;Bash&lt;/span&gt;&lt;button data-copy="" hidden="" type="button"&gt;복사&lt;/button&gt;&lt;span class="sr-only" data-copy-status="" role="status"&gt;&lt;/span&gt;&lt;/div&gt;&lt;pre class="code-scroll" tabindex="0"&gt;&lt;code&gt;brew cask install graalvm/tap/graalvm-ce
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;설치에는 약 5분 정도가 걸립니다.&lt;/p&gt;
+&lt;p&gt;&lt;img alt="" decoding="async" loading="lazy" src="media/02-020.jpg"/&gt;&lt;/p&gt;
+
+&lt;h2 id="환경-변수-등록"&gt;환경 변수 등록&lt;/h2&gt;
+
+&lt;p&gt;다음과 같이 .bashrc 혹은 .zshrc에 다음과 같은 환경 변수를 추가합니다.&lt;/p&gt;
+&lt;div class="code-block" data-code-block="" data-language="bash"&gt;&lt;div class="code-header"&gt;&lt;span&gt;Bash&lt;/span&gt;&lt;button data-copy="" hidden="" type="button"&gt;복사&lt;/button&gt;&lt;span class="sr-only" data-copy-status="" role="status"&gt;&lt;/span&gt;&lt;/div&gt;&lt;pre class="code-scroll" tabindex="0"&gt;&lt;code&gt;export GRAALVM_HOME=/Library/Java/JavaVirtualMachines/graalvm-ce-19.2.0/Contents/Home
+export JAVA_HOME=$GRAALVM_HOME
+export PATH=$GRAALVM_HOME/bin:$PATH
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;h2 id="설치-확인"&gt;설치 확인&lt;/h2&gt;
+
+&lt;p&gt;2019.09.04 현재 graalvm 19.2 버전이 설치됩니다.&lt;/p&gt;</description></item><item><title>GraalVM 새소식#2(201908, 첫째 주)</title><link>https://hi-taewan.github.io/taewan-kim-site/graalvm/graalvm_news_201908w1/</link><pubDate>Wed, 07 Aug 2019 01:28:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/graalvm/graalvm_news_201908w1/</guid><description>&lt;figure&gt;
+&lt;img alt="GraalVM 새소식#2(201908, 첫째 주)" decoding="async" loading="lazy" src="media/01-000.jpg"/&gt;
+&lt;/figure&gt;
+&lt;p&gt;GraalVM과 관련해 8월 첫째 주에 발표된 세미나 동영상, 주요 기술 문서 및 블로그 문서를 정리합니다.&lt;/p&gt;
+
+&lt;h2 id="graalvm-버전"&gt;GraalVM 버전&lt;/h2&gt;
+
+&lt;ul&gt;
+&lt;li&gt;2019년 8월 7일 현재 GraalVM 최신 버전: 19.1.1 (2019.07.16)&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.graalvm.org/docs/release-notes/#1911"&gt;19.1.1 릴리즈 상세 정보 페이지[↗NW]&lt;/a&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id="graalvm-세션-동영상"&gt;GraalVM 세션 동영상&lt;/h2&gt;
+&lt;h3 id="1-qcon-maximizing-performance-with-graalvm"&gt;1. QCon: Maximizing Performance with GraalVM&lt;/h3&gt;
+
+&lt;p&gt;&lt;img alt="" decoding="async" loading="lazy" src="media/02-010.jpg"/&gt;&lt;/p&gt;
+&lt;p&gt;QCon에서 2019년 7월 22일에 발표한 “Maximizing Performance with GraalVM” 세션의 동영상, 발표 자료 및 영문 스크립트가 공개되었습니다. 이 세션은 Oracle Labs 수석 연구실장(Senior Research Director)인 토마스 위싱어(Thomas Wuerthinger)님이 진행했습니다.&lt;/p&gt;</description></item><item><title>GraalVM 새소식#1(2019년 7월 넷째 주)</title><link>https://hi-taewan.github.io/taewan-kim-site/graalvm/graalvm_news_201907w4/</link><pubDate>Wed, 31 Jul 2019 01:28:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/graalvm/graalvm_news_201907w4/</guid><description>&lt;figure&gt;
+&lt;img alt="GraalVM 새소식#1(201907, 4주)" decoding="async" loading="lazy" src="media/01-000.jpg"/&gt;
+&lt;/figure&gt;
+&lt;p&gt;GraalVM과 관련해 7월에 발표된 세미나 동영상, 주요 기술 문서 및 블로그 문서를 정리합니다.&lt;/p&gt;
+
+&lt;h2 id="graalvm-버전"&gt;GraalVM 버전&lt;/h2&gt;
+
+&lt;ul&gt;
+&lt;li&gt;2019년 8월 7일 현재 GraalVM 최신 버전: 19.1.1 (2019.07.16)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;19.1.1 버전은 CPU(Critical Patch Update)입니다. GraalVM 개발 팀은 19.1.0 GraalVM을 사용할 경우 19.1.1로 업그레이드할 것을 권고하고 있습니다.&lt;/p&gt;
+&lt;p&gt;19.1.1 버전은 OracleJDK 8u221과 OpenJDK 8u222의 업데이트가 반영되어 있습니다. OracleJDK 8u221와 OpenJDK 8u222를 기반 JDK로 합니다.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;GraalVM EE의 기반 JDK: OracleJDK 8u221&lt;/li&gt;
+&lt;li&gt;GraalVM CE의 기반 JDK: OpenJDK 8u222&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;상세 변경 사항은 다음 링크에서 확인할 수 있습니다.&lt;/p&gt;</description></item><item><title>GraalVM의 포지션과 역할에 대하여</title><link>https://hi-taewan.github.io/taewan-kim-site/graalvm/position_of_graalvm/</link><pubDate>Sun, 16 Jun 2019 07:28:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/graalvm/position_of_graalvm/</guid><description>&lt;p&gt;2019년 5월에 GraalVM이 GA되었고, 여러 프레임워크(Spring, Spring Fu, Micronaut, Picocli, Quarkus)가 GraalVM 지원을 발표하거나 다양한 가능성을 제시하면서 최근에 GraalVM에 대한 관심이 점차 높아지고 있습니다. 또한 GraalVM 자체가 어떤 의미를 갖는지 궁금해하시는 분들이 많아지고 있습니다. 최근에 GraalVM을 주제로 세미나를 진행하면 다음과 같은 질문을 자주 받습니다.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;오라클에서 GraalVM을 만든 이유?&lt;/li&gt;
+&lt;li&gt;오라클에서 GraalVM이 갖는 포지션과 역할 무엇인가?&lt;/li&gt;
+&lt;li&gt;GraalVM은 파일럿 JDK인가? 운영 환경에 적용할 수 있는가?&lt;/li&gt;
+&lt;li&gt;오라클은 GraalVM CE(Community Edition)을 계속 지원할 것인가?&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;현재 이와 같은 질의에 대한 오라클의 공식적인 발표는 없기에 명확하게 답할 수는 없습니다. 그러나 GraalVM을 초기부터 봐온 엔지니어로써 개인적인 의견임을 전제로 이 질문에 대해서 정리해 보겠습니다.&lt;/p&gt;</description></item><item><title>Cloud Native Java: GraalVM (@Oracle Developer Meetup)</title><link>https://hi-taewan.github.io/taewan-kim-site/graalvm/graalvm_seminar/</link><pubDate>Sun, 17 Feb 2019 09:28:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/graalvm/graalvm_seminar/</guid><description>&lt;p&gt;2019년 2월 16일 제8회 Oracle Developer Meetup에서 GraalVM을 소개하는 100분 세션을 진행했습니다. GraalVM은 고성능 JIT 컴파일, 네이티브 실행 파일을 만드는 AOT 컴파일, 여러 언어를 함께 실행하는 폴리글롯 기능을 제공합니다. 당시 저는 GraalVM이 OpenJDK와 함께 자바 생태계의 다양성을 넓히는 기술이라고 보았습니다.&lt;/p&gt;
+&lt;h2 id="세미나-동영상"&gt;세미나 동영상&lt;/h2&gt;
+&lt;div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;"&gt;
+ &lt;iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/WdoqT412_Pw?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border:0;" title="YouTube video"&gt;&lt;/iframe&gt;
+ &lt;/div&gt;
+
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=WdoqT412_Pw"&gt;챕터가 있는 발표 영상 보기 · YouTube&lt;/a&gt;&lt;/p&gt;</description></item><item><title>GraalVM 관련 코너를 새로 시작합니다.</title><link>https://hi-taewan.github.io/taewan-kim-site/graalvm/graalvm_corner/</link><pubDate>Fri, 15 Feb 2019 01:28:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/graalvm/graalvm_corner/</guid><description>&lt;figure&gt;
+&lt;img alt="GraalVM 관련 코너를 새로 시작합니다." decoding="async" loading="lazy" src="media/01-000.jpg"/&gt;
+&lt;/figure&gt;
+
+&lt;h2 id="graalvm-코너-소개"&gt;GraalVM 코너 소개&lt;/h2&gt;
+
+&lt;p&gt;다양성 자바의 새로운 가능성을 보이는 GraalVM 관련 정보를 다루는 코너입니다.&lt;/p&gt;
+&lt;p&gt;이 코너는 다음과 같은 내용으로 채워가겠습니다.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;주간 GraalVM 새 소식
+
+&lt;ul&gt;
+&lt;li&gt;주 단위로 다음과 같은 콘텐츠의 요약 정보를 제공합니다.&lt;/li&gt;
+&lt;li&gt;GraalVM 릴리스 소식&lt;/li&gt;
+&lt;li&gt;GraalVM 발표 세션 문서 및 동영상 소개&lt;/li&gt;
+&lt;li&gt;GraalVM 관련 문서 링크&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;
+&lt;li&gt;GraalVM 문서 번역 및 요약
+
+&lt;ul&gt;
+&lt;li&gt;주간 GraalVM 새 소식에서 소개한 주요 문서 번역&lt;/li&gt;
+&lt;li&gt;GraalVM 새 소식에서 소개한 문서 및 세미나 동영상 요약&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;
+&lt;li&gt;GraalVM 기술 문서
+
+&lt;ul&gt;
+&lt;li&gt;GraalVM 관련된 여러 기술 문서 공유&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id="graalvm-관련-기존-문서"&gt;GraalVM 관련 기존 문서&lt;/h2&gt;
+
+&lt;p&gt;현재까지 다뤘던 GraalVM 관련 문서는 다음과 같습니다.&lt;/p&gt;</description></item><item><title>Cloud Native Java:GraalVM (@Oracle Developer Meetup)</title><link>https://hi-taewan.github.io/taewan-kim-site/post/graalvm_seminar/</link><pubDate>Sat, 17 Feb 2018 09:28:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/post/graalvm_seminar/</guid><description>&lt;p&gt;2019년 2월 16일에 8번째 “Oracle Developer Meetup” 세미나에서 GraalVM을 소개하는 세션을 진행했습니다. GraalVM은 고성능 JIT Compiler, Native 컴파일러 및 여러 언어를 통합하는 Polyglot 특징을 제공하는 새로운 Java입니다. OpenJDK와 함께 다양성 자바의 시작을 알리는 기술이라고 생각합니다. 여기서 GraalVM을 소개하는 100분 세미나를 진행했습니다. 이 세미나의 발표 자료, 동영상 및 예제 코드를 공유합니다.&lt;/p&gt;
+
+&lt;h2 id="세미나-동영상"&gt;세미나 동영상&lt;/h2&gt;
+
+&lt;p&gt;세미나 동영상입니다.&lt;/p&gt;
+&lt;div&gt;
+&lt;iframe allowfullscreen="" height="360" loading="lazy" src="https://www.youtube.com/embed/juTEZZ3v4Ws" title="YouTube Video" width="640"&gt;&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;hr/&gt;
+
+&lt;h2 id="발표-자료"&gt;발표 자료&lt;/h2&gt;
+
+&lt;p&gt;&lt;/p&gt;
+&lt;blockquote&gt;&lt;h4&gt;&lt;a href="https://www.slideshare.net/taewanme/cloud-native-javagraalvm"&gt;Cloud Native Java:GraalVM&lt;/a&gt;&lt;/h4&gt;&lt;p&gt;제8회 Oracle Developer Meetup에서 발표한 “Cloud Native Java:GraalVM”의 장표입니다. 세미나 동영상은 다음 URL에서 보실 수 있습니다. &lt;a href="https://www.facebook.com/OracleKorea/videos/899585790388647.."&gt;https://www.facebook.com/OracleKorea/videos/899585790388647..&lt;/a&gt;.&lt;/p&gt;</description></item></channel></rss>

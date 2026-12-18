@@ -1,0 +1,180 @@
+<!doctype html><html lang=ko-KR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SDKMAN으로 GraalVM Enterprise Edition 관리 · taewan.kim</title><meta name=description content="SDKMAN으로 여러 Java 버전을 관리하는 실습입니다. GraalVM EE를 로컬에 등록하고 활성 버전으로 전환하거나 제거하는 흐름을 따라갑니다."><link rel=canonical href=https://hi-taewan.github.io/taewan-kim-site/graalvm/how_to_manage_graalvmee_with_sdk/><meta property="og:title" content="SDKMAN으로 GraalVM Enterprise Edition 관리 · taewan.kim"><meta property="og:description" content="SDKMAN으로 여러 Java 버전을 관리하는 실습입니다. GraalVM EE를 로컬에 등록하고 활성 버전으로 전환하거나 제거하는 흐름을 따라갑니다."><meta property="og:url" content="https://hi-taewan.github.io/taewan-kim-site/graalvm/how_to_manage_graalvmee_with_sdk/"><meta property="og:type" content="article"><link rel=icon href=/taewan-kim-site/favicon.png><link rel=stylesheet href=/taewan-kim-site/css/site.min.38065a6062391d8ea3538cb496975742058f7494f3f0e1898e98a4688e382920.css integrity="sha256-OAZaYGI5HY6jU4y0lpdXQgWPdJTz8OGJjpikaI44KSA="></head><body><a class=skip-link href=#main-content>본문으로 건너뛰기</a><header class=site-header><div class="header-inner shell"><a class=brand href=/taewan-kim-site/><span class=brand-mark aria-hidden=true>tk</span><span>taewan.kim</span></a><nav class=site-nav aria-label="주 메뉴"><a href=/taewan-kim-site/>홈</a>
+<a href=/taewan-kim-site/activities/>대외 활동</a>
+<a href=/taewan-kim-site/tags/>태그</a>
+<a href=/taewan-kim-site/index.xml>RSS</a></nav></div></header><main id=main-content class="article-shell shell"><nav class=breadcrumb aria-label="현재 위치"><a href=/taewan-kim-site/>전체 글</a><span aria-hidden=true>/</span><span>기술 공유</span></nav><article><header class=article-header><h1>SDKMAN으로 GraalVM Enterprise Edition 관리</h1><p>SDKMAN으로 여러 Java 버전을 관리하는 실습입니다. GraalVM EE를 로컬에 등록하고 활성 버전으로 전환하거나 제거하는 흐름을 따라갑니다.</p><div class=article-meta><span>김태완</span>
+<time datetime=2019-08-25>2019.08.25</time><ul class=card-tags aria-label=태그><li><a href=/taewan-kim-site/tags/java/>#Java</a></li></ul></div></header><div class=article-layout><aside class=article-side><div class=article-toc><h2>목차</h2><nav id=TableOfContents><ul><li><a href=#sdkman>sdkman</a><ul><li><a href=#sdkman-설치>SDKMAN 설치</a></li></ul></li><li><a href=#sdkman을-이용한-java-관리>sdkman을 이용한 Java 관리</a><ul><li><a href=#새로운-자바-설치-및-활성화>새로운 자바 설치 및 활성화</a></li><li><a href=#디폴트-자바-변경>기본 Java 변경</a></li></ul></li><li><a href=#sdkman의-graalvm-지원>sdkman의 GraalVM 지원</a><ul><li><a href=#graalvm-다운로드>GraalVM 다운로드</a></li><li><a href=#sdkman에-graalvm-ee-등록>sdkman에 GraalVM EE 등록</a></li></ul></li><li><a href=#sdkman으로-graalvm-ee-활성화>sdkman으로 GraalVM EE 활성화</a></li><li><a href=#sdkman에서-graalvm-ee-제거>sdkman에서 GraalVM EE 제거</a></li></ul></nav></div><nav class="social-nav sidebar-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw aria-label=YouTube title=YouTube><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a></li><li><a class=social-link href=https://github.com/hi-taewan aria-label=GitHub title=GitHub><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg></a></li><li><a class=social-link href=https://x.com/iamtaewan aria-label=X title=X><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg></a></li></ul></nav></aside><div class=prose><figure><img alt="sdkman으로 GraalVM Enterprise Edition 관리" decoding=async loading=lazy src=media/01-post.jpg></figure><p>다양성 자바의 시대에 되면서 다양한 Java가 만들어지고 있습니다. 이제는 Oracle, AdoptOpenJDK, Amazon, Azul, SAP, OpenJDK 등 여러 벤더와 개발 커뮤니티가 Java를 제공합니다. 이제 개발자 컴퓨터에 여러 벤더와 여러 버전의 Java를 설치하고 사용하는 경우가 늘어가고 있습니다.</p><p>여러 Java를 설치하고 필요한 시점에 특정 Java를 활성화시키고 사용하기 위해서 shell 작업을 하거나 환경 변수를 수정하는 것은 상당히 번거로운 작업입니다. 이런 작겁에 sdkman(Software Development Kit Manager)를 사용하면 매우 편리합니다.</p><h2 id=sdkman>sdkman</h2><p>SDKMAN은 다양한 SDK(Software Development Kits)의 여러 버전을 관리하는 툴입니다. 여러 버전의 SDK 설치, 전환, 업데이트, 삭제를 돕은 CLI 명령을 제공합니다. 루비 커뮤니티의 RVM과 rbenv에 영향을 받았습니다. <a href=https://sdkman.io/>https://sdkman.io/</a> 에서 관리됩니다.</p><h3 id=sdkman-설치>SDKMAN 설치</h3><p>설치 법은 간단합니다. 다음 명령으로 간단히 설치할 수 있습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt; curl -s "https://get.sdkman.io" | bash
+&gt; $ source "$HOME/.sdkman/bin/sdkman-init.sh"
+</code></pre></div><p>다음 명령으로 설치 상태를 확인할 수 있습니다. 2019.09.04 현재 sdkman의 최신 버전은 ‘5.7.3+337’입니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt; sdk version
+
+SDKMAN 5.7.3+337
+&gt;
+</code></pre></div><h2 id=sdkman을-이용한-java-관리>sdkman을 이용한 Java 관리</h2><p>sdkman은 다양한 자바 벤더와 버전을 지원합니다. 아래 명령으로 sdkman이 지원하는 java 종류를 확인할 수 있습니다. 아래 명령의 실행 결과로 GraalVM 19.2.0 버전이 설치 및 활성화 되어 있는 것을 확인할 수 있습니다.</p><div><p>이 문서에서는 OS X와 리눅스를 기준으로 합니다. Window 사용자의 경우 Window Subsystem으로 리눅스를 설치하면 동일한 환경을 이용할 수 있습니다.</p></div><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/dev_env/demo&gt; sdk list java
+================================================================================
+Available Java Versions
+================================================================================
+ Vendor        | Use | Version      | Dist    | Status     | Identifier
+--------------------------------------------------------------------------------
+ AdoptOpenJDK  |     | 12.0.1.j9    | adpt    |            | 12.0.1.j9-adpt
+               |     | 12.0.1.hs    | adpt    |            | 12.0.1.hs-adpt
+               |     | 11.0.4.j9    | adpt    |            | 11.0.4.j9-adpt
+               |     | 11.0.4.hs    | adpt    |            | 11.0.4.hs-adpt
+               |     | 8.0.222.j9   | adpt    |            | 8.0.222.j9-adpt
+               |     | 8.0.222.hs   | adpt    |            | 8.0.222.hs-adpt
+ Amazon        |     | 11.0.4       | amzn    |            | 11.0.4-amzn
+               |     | 8.0.222      | amzn    |            | 8.0.222-amzn
+               |     | 8.0.202      | amzn    |            | 8.0.202-amzn
+ Azul Zulu     |     | 12.0.2       | zulu    |            | 12.0.2-zulu
+               |     | 11.0.4       | zulu    |            | 11.0.4-zulu
+               |     | 10.0.2       | zulu    |            | 10.0.2-zulu
+               |     | 9.0.7        | zulu    |            | 9.0.7-zulu
+               |     | 8.0.222      | zulu    |            | 8.0.222-zulu
+               |     | 8.0.202      | zulu    |            | 8.0.202-zulu
+               |     | 7.0.232      | zulu    |            | 7.0.232-zulu
+               |     | 7.0.181      | zulu    |            | 7.0.181-zulu
+ Azul ZuluFX   |     | 11.0.2       | zulufx  |            | 11.0.2-zulufx
+               |     | 8.0.202      | zulufx  |            | 8.0.202-zulufx
+ BellSoft      |     | 12.0.2       | librca  |            | 12.0.2-librca
+               |     | 11.0.4       | librca  |            | 11.0.4-librca
+               |     | 8.0.222      | librca  |            | 8.0.222-librca
+ GraalVM       | &gt;&gt;&gt; | 19.2.0       | grl     | installed  | 19.2.0-grl
+               |     | 19.1.1       | grl     |            | 19.1.1-grl
+               |     | 19.0.2       | grl     |            | 19.0.2-grl
+               |     | 1.0.0        | grl     |            | 1.0.0-rc-16-grl
+ Java.net      |     | 14.ea.11     | open    |            | 14.ea.11-open
+               |     | 13.ea.33     | open    |            | 13.ea.33-open
+               |     | 12.0.2       | open    |            | 12.0.2-open
+               |     | 11.0.2       | open    |            | 11.0.2-open
+               |     | 10.0.2       | open    |            | 10.0.2-open
+               |     | 9.0.4        | open    |            | 9.0.4-open
+ SAP           |     | 12.0.2       | sapmchn |            | 12.0.2-sapmchn
+               |     | 11.0.4       | sapmchn |            | 11.0.4-sapmchn
+================================================================================
+Use the Identifier for installation:
+
+    $ sdk install java 11.0.3.hs-adpt
+================================================================================
+~/dev_env/demo&gt; 
+</code></pre></div><p>다음 명령으로 현재 활성화된 Java의 설치 위치와 유형을 검증할 수 있습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/dev_env/demo&gt; which java
+/Users/taewan/.sdkman/candidates/java/19.2.0-grl/bin/java
+~/dev_env/demo&gt; java -version
+openjdk version "1.8.0_222"
+OpenJDK Runtime Environment (build 1.8.0_222-20190711112007.graal.jdk8u-src-tar-gz-b08)
+OpenJDK 64-Bit GraalVM CE 19.2.0 (build 25.222-b08-jvmci-19.2-b02, mixed mode)
+~/dev_env/demo&gt; 
+</code></pre></div><h3 id=새로운-자바-설치-및-활성화>새로운 자바 설치 및 활성화</h3><p>“<strong>sdk install java &lt;itentifier></strong>” 명령을 사용하여 새로운 자바를 설치하고 디폴트 자바로 설정할 수 있습니다. 다음 코드로 OpenJDK 12.0.2가 설치됩니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/dev_env/demo&gt; sdk install java 12.0.2-open
+
+Downloading: java 12.0.2-open
+
+In progress...
+
+######################################################################## 100.0%
+
+Repackaging Java 12.0.2-open...
+
+Done repackaging...
+Cleaning up residual files...
+
+Installing: java 12.0.2-open
+Done installing!
+
+Do you want java 12.0.2-open to be set as default? (Y/n): Y
+
+Setting java 12.0.2-open as default.
+~/dev_env/demo&gt;
+</code></pre></div><p>다음 명령으로 현재 활성화된 java 버전을 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/dev_env/demo&gt; java -version
+openjdk version "1.8.0_222"
+OpenJDK Runtime Environment (build 1.8.0_222-20190711112007.graal.jdk8u-src-tar-gz-b08)
+OpenJDK 64-Bit GraalVM CE 19.2.0 (build 25.222-b08-jvmci-19.2-b02, mixed mode)
+~/dev_env/demo&gt;
+</code></pre></div><p>또한 “<strong>sdk list java</strong>” 명령으로 지원 Java 유형, 설치 버전 및 활성화 유형을 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/dev_env/demo&gt; sdk list java
+================================================================================
+Available Java Versions
+================================================================================
+ Vendor        | Use | Version      | Dist    | Status     | Identifier
+--------------------------------------------------------------------------------
+ AdoptOpenJDK  |     | 12.0.1.j9    | adpt    |            | 12.0.1.j9-adpt
+               |     | 12.0.1.hs    | adpt    |            | 12.0.1.hs-adpt
+               |     | 11.0.4.j9    | adpt    |            | 11.0.4.j9-adpt
+               |     | 11.0.4.hs    | adpt    |            | 11.0.4.hs-adpt
+               |     | 8.0.222.j9   | adpt    |            | 8.0.222.j9-adpt
+               |     | 8.0.222.hs   | adpt    |            | 8.0.222.hs-adpt
+ Amazon        |     | 11.0.4       | amzn    |            | 11.0.4-amzn
+               |     | 8.0.222      | amzn    |            | 8.0.222-amzn
+               |     | 8.0.202      | amzn    |            | 8.0.202-amzn
+ Azul Zulu     |     | 12.0.2       | zulu    |            | 12.0.2-zulu
+               |     | 11.0.4       | zulu    |            | 11.0.4-zulu
+               |     | 10.0.2       | zulu    |            | 10.0.2-zulu
+               |     | 9.0.7        | zulu    |            | 9.0.7-zulu
+               |     | 8.0.222      | zulu    |            | 8.0.222-zulu
+               |     | 8.0.202      | zulu    |            | 8.0.202-zulu
+               |     | 7.0.232      | zulu    |            | 7.0.232-zulu
+               |     | 7.0.181      | zulu    |            | 7.0.181-zulu
+ Azul ZuluFX   |     | 11.0.2       | zulufx  |            | 11.0.2-zulufx
+               |     | 8.0.202      | zulufx  |            | 8.0.202-zulufx
+ BellSoft      |     | 12.0.2       | librca  |            | 12.0.2-librca
+               |     | 11.0.4       | librca  |            | 11.0.4-librca
+               |     | 8.0.222      | librca  |            | 8.0.222-librca
+ GraalVM       |     | 19.2.0       | grl     | installed  | 19.2.0-grl
+               |     | 19.1.1       | grl     |            | 19.1.1-grl
+               |     | 19.0.2       | grl     |            | 19.0.2-grl
+               |     | 1.0.0        | grl     |            | 1.0.0-rc-16-grl
+ Java.net      |     | 14.ea.11     | open    |            | 14.ea.11-open
+               |     | 13.ea.33     | open    |            | 13.ea.33-open
+               | &gt;&gt;&gt; | 12.0.2       | open    | installed  | 12.0.2-open
+               |     | 11.0.2       | open    |            | 11.0.2-open
+               |     | 10.0.2       | open    |            | 10.0.2-open
+               |     | 9.0.4        | open    |            | 9.0.4-open
+ SAP           |     | 12.0.2       | sapmchn |            | 12.0.2-sapmchn
+               |     | 11.0.4       | sapmchn |            | 11.0.4-sapmchn
+================================================================================
+Use the Identifier for installation:
+
+    $ sdk install java 11.0.3.hs-adpt
+================================================================================
+~/dev_env/demo&gt;
+</code></pre></div><p>위 출력을 보면 GraalVM 19.2.0과 OpenJDK 12.0.2이 설치되어 있는 것을 확인할 수 있습니다. 그리고 디폴트 자바로 OpenJDK 12.0.2가 활성화 되어 있습니다.</p><h3 id=디폴트-자바-변경>기본 Java 변경</h3><p>디폴트 자바로 OpenJDK 12.0.2가 설정된 상태에서, 다음 명령을 실행하면 디폴트 자바가 GraalVM 19.2.0로 변경됩니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/dev_env/demo&gt; sdk use  java 19.2.0-grl
+
+Using java version 19.2.0-grl in this shell.
+~/dev_env/demo&gt;
+</code></pre></div><p>다음 명령으로 디폴트 자바가 GraalVM 19.2.0로 변경된 것을 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/dev_env/demo&gt; which java
+/Users/taewan/.sdkman/candidates/java/19.2.0-grl/bin/java
+~/dev_env/demo&gt; java -version
+openjdk version "1.8.0_222"
+OpenJDK Runtime Environment (build 1.8.0_222-20190711112007.graal.jdk8u-src-tar-gz-b08)
+OpenJDK 64-Bit GraalVM CE 19.2.0 (build 25.222-b08-jvmci-19.2-b02, mixed mode)
+~/dev_env/demo&gt;
+</code></pre></div><h2 id=sdkman의-graalvm-지원>sdkman의 GraalVM 지원</h2><p>sdkman은 GraalVM CE(Community Edition)을 기본 지원하며 2019.08.25 기준으로 다음 4개 버전의 GraalVM CE를 설치하고 사용할 수 있습니다.</p><ul><li>19.2.0</li><li>19.1.1</li><li>19.0.2</li><li>1.0.0<br></li></ul><p>sdkman은 GraalVM CE만 지원하고 GraalVM EE는 기본 제공하지 않습니다. 이것은 아마도 라이선스 문제 때문인것 같습니다. 그러나 GraalVM EE를 sdkman에 등록하고 활용할 수 있습니다. 기본 제공하지 않는 자바를 sdkman에 등록하는 명령은 다음과 같습니다.</p><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sdk install java &lt;JAVA_HOME_DIR&gt;
+</code></pre></div><h3 id=graalvm-다운로드>GraalVM 다운로드</h3><p>GraalVM EE(Enterprise Edtion)은 oracle.com에서 제공하며, 다음 그림과 같은 흐름으로 다운로드 받을 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/02-020.jpg></p><p>GraalVM EE(Enterprise Edtion) 설치 파일은 510MB이며 tar.gz 파일 형태로 제공합니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/dev_env/demo&gt; ls -alh
+total 1044544
+drwxr-xr-x   4 taewan  staff   128B Sep  8 10:46 .
+drwxr-xr-x  18 taewan  staff   576B Sep  8 10:45 ..
+-rw-r--r--@  1 taewan  staff   510M Sep  8 09:38 graalvm-ee-darwin-amd64-19.2.0.tar.gz
+~/dev_env/demo&gt;
+</code></pre></div><h3 id=sdkman에-graalvm-ee-등록>sdkman에 GraalVM EE 등록</h3><p>sdkman에 GraalVM EE 등록하고 관리를 위임하기 위해서는 GraalVM 설치 파일을 다운로드하고 tar.gz 파일의 압축을 풀어야 합니다. 다음 명령을 실행하여 압축을 풉니다.</p><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>tar -xvzf graalvm-ee-darwin-amd64-19.2.0.tar.gz
+</code></pre></div><p>위 명령으로 다운로드 받은 파일의 압축을 풀면 다음과 같이 파일은 디렉터리가 생성됩니다. Mac 용 설치 파일의 경우 GraalVM EE의 JAVA_HOME_DIR 디렉터리는 “./graalvm-ee-19.2.0/Contents/Home”입니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/dev_env/demo&gt; ls -alh
+total 1044544
+drwxr-xr-x   4 taewan  staff   128B Sep  8 10:46 .
+drwxr-xr-x  18 taewan  staff   576B Sep  8 10:45 ..
+drwxr-xr-x   3 taewan  staff    96B Sep  8 10:46 graalvm-ee-19.2.0
+-rw-r--r--@  1 taewan  staff   510M Sep  8 09:38 graalvm-ee-darwin-amd64-19.2.0.tar.gz
+~/dev_env/demo&gt; ls graalvm-ee-19.2.0/Contents/Home
+GRAALVM-README.md                   lib
+LICENSE.txt                         license-information-user-manual.zip
+bin                                 man
+include                             release
+javafx-src.zip                      src.zip
+jre
+~/dev_env/demo&gt;
+</code></pre></div><p>GraalVM EE의 JAVA_HOME_DIR인 “./graalvm-ee-19.2.0/Contents/Home”를 기반 디렉터리로, 다음과 같은 “<strong>sdk install java</strong>” 명령을 실행하여 GraalVM EE를 sdkman에 등록합니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/dev_env/demo&gt; sdk install java 19.2.0-graalee ./graalvm-ee-19.2.0/Contents/Home
+Linking java 19.2.0-graalee to /Users/taewan/dev_env/demo/./graalvm-ee-19.2.0/Contents/Home
+Done installing!
+
+~/dev_env/demo&gt;
+</code></pre></div><p>“<strong>sdk list java</strong>“를 실행하여 GraalVM EE가 sdkman에 등록된 것을 확인할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/03-070.jpg></p><h2 id=sdkman으로-graalvm-ee-활성화>sdkman으로 GraalVM EE 활성화</h2><p>“<strong>sdk use java &lt;identifier></strong>“를 실행하여 특정 java를 선택하고 활성화 할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/04-060.jpg></p><h2 id=sdkman에서-graalvm-ee-제거>sdkman에서 GraalVM EE 제거</h2><p>“<strong>sdk uninstall java &lt;identifier></strong>” 명령으로 설치된 Java를 제거할 수 있습니다. 앞에서 설치한 GraalVM EE는 다음 명령을 통해서 제거할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/05-080.png></p></div></div><footer class=post-footer><nav class=post-tags aria-label="글 태그"><span aria-hidden=true>태그</span><ul class=card-tags><li><a href=/taewan-kim-site/tags/java/ rel=tag>#Java</a></li></ul></nav><section class=post-author aria-labelledby=post-author-name><img src=/taewan-kim-site/images/taewan-kim-author.jpg width=354 height=348 alt loading=lazy decoding=async><div><p class=post-author-label>작성자</p><h2 id=post-author-name>김태완</h2><p class=post-author-bio>1999년부터 Java, 미들웨어, 데이터베이스, 클라우드, 인공지능 기술을 다뤄 왔습니다. 이 블로그에는 클라우드, 데이터 플랫폼, 생성형 AI와 에이전트를 다루며 얻은 경험을 기록합니다.</p><a class=post-author-email href=mailto:iamtaewan@gmail.com>iamtaewan@gmail.com</a></div></section><aside class=post-note aria-labelledby=post-note-title><h2 id=post-note-title>개인 견해 안내</h2><p>이 저작물은 Oracle과 관계없이 개인으로서 개인의 시간을 할애하여 작성된 글 입니다. 본 글의 내용, 입장, 예측은 Oracle을 공식적으로 절대 대변하지 않습니다.</p></aside><nav class=post-neighbors aria-label="이전 및 다음 글"><a rel=prev href=/taewan-kim-site/graalvm/graalvm_news_201908w1/><span>← 이전 글</span><strong>GraalVM 새소식#2(201908, 첫째 주)</strong></a>
+<a rel=next href=/taewan-kim-site/graalvm/how_to_install_graalvm_with_brew/><span>다음 글 →</span><strong>brew로 GraalVM 설치</strong></a></nav></footer></article></main><script type=module src=/taewan-kim-site/js/code.4b997e3250f176ec063cd05364f0a80a9d71ed56883fc1d72c97622e13583494.js integrity="sha256-S5l+MlDxduwGPNBTZPCoCp1x7VaIP8HXLJdiLhNYNJQ="></script><footer class=site-footer><div class="shell footer-inner"><a class=footer-brand href=/taewan-kim-site/>taewan.kim</a><nav class="social-nav footer-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+<span>YouTube</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://github.com/hi-taewan><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg>
+<span>GitHub</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://x.com/iamtaewan><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg>
+<span>X</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li></ul></nav><span>© 2026 김태완</span></div></footer></body></html>

@@ -1,0 +1,82 @@
+<!doctype html><html lang=ko-KR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Fork된 Git 리포지토리에 원본 리포지토리 업데이트 · taewan.kim</title><meta name=description content="GitHub에서 포크한 저장소를 원본 변경 사항과 동기화하는 절차를 정리합니다. upstream 원격 저장소를 등록하고 변경을 가져온 뒤, 갱신된 내용을 포크로 올리는 실습입니다."><link rel=canonical href=https://hi-taewan.github.io/taewan-kim-site/post/updating_fork/><meta property="og:title" content="Fork된 Git 리포지토리에 원본 리포지토리 업데이트 · taewan.kim"><meta property="og:description" content="GitHub에서 포크한 저장소를 원본 변경 사항과 동기화하는 절차를 정리합니다. upstream 원격 저장소를 등록하고 변경을 가져온 뒤, 갱신된 내용을 포크로 올리는 실습입니다."><meta property="og:url" content="https://hi-taewan.github.io/taewan-kim-site/post/updating_fork/"><meta property="og:type" content="article"><link rel=icon href=/taewan-kim-site/favicon.png><link rel=stylesheet href=/taewan-kim-site/css/site.min.38065a6062391d8ea3538cb496975742058f7494f3f0e1898e98a4688e382920.css integrity="sha256-OAZaYGI5HY6jU4y0lpdXQgWPdJTz8OGJjpikaI44KSA="></head><body><a class=skip-link href=#main-content>본문으로 건너뛰기</a><header class=site-header><div class="header-inner shell"><a class=brand href=/taewan-kim-site/><span class=brand-mark aria-hidden=true>tk</span><span>taewan.kim</span></a><nav class=site-nav aria-label="주 메뉴"><a href=/taewan-kim-site/>홈</a>
+<a href=/taewan-kim-site/activities/>대외 활동</a>
+<a href=/taewan-kim-site/tags/>태그</a>
+<a href=/taewan-kim-site/index.xml>RSS</a></nav></div></header><main id=main-content class="article-shell shell"><nav class=breadcrumb aria-label="현재 위치"><a href=/taewan-kim-site/>전체 글</a><span aria-hidden=true>/</span><span>기술 공유</span></nav><article><header class=article-header><h1>Fork된 Git 리포지토리에 원본 리포지토리 업데이트</h1><p>GitHub에서 포크한 저장소를 원본 변경 사항과 동기화하는 절차를 정리합니다. upstream 원격 저장소를 등록하고 변경을 가져온 뒤, 갱신된 내용을 포크로 올리는 실습입니다.</p><div class=article-meta><span>김태완</span>
+<time datetime=2017-09-05>2017.09.05</time><ul class=card-tags aria-label=태그><li><a href=/taewan-kim-site/tags/devops/>#DevOps</a></li></ul></div></header><div class=article-layout><aside class=article-side><div class=article-toc><h2>목차</h2><nav id=TableOfContents><ul><li><a href=#github에서-fork를-왜하는가>github에서 Fork를 왜하는가?</a></li><li><a href=#fork-리포지토리에-원본-리포지토리-변경-반영>Fork 리포지토리에 원본 리포지토리 변경 반영</a></li><li><a href=#데모>데모</a><ul><li><a href=#fork-된-리포지토리-로컬-복제>포크된 리포지토리 로컬 복제</a></li><li><a href=#로컬-git-리포지토리에-원격-리포지토리-등록>로컬 git 리포지토리에 원격 리포지토리 등록</a></li><li><a href=#원본-git-remote로부터-로컬-리포지토리-업데이트>원본 git remote로부터 로컬 리포지토리 업데이트</a></li><li><a href=#원본-리포지토리-변경-사항-fork-된-리포지토리에-반영>원본 리포지토리 변경 사항 포크된 리포지토리에 반영</a></li></ul></li><li><a href=#요약>요약</a></li></ul></nav></div><nav class="social-nav sidebar-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw aria-label=YouTube title=YouTube><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a></li><li><a class=social-link href=https://github.com/hi-taewan aria-label=GitHub title=GitHub><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg></a></li><li><a class=social-link href=https://x.com/iamtaewan aria-label=X title=X><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg></a></li></ul></nav></aside><div class=prose><figure><img alt="Fork된 Git 리포지토리에 원본 리포지토리 업데이트" decoding=async loading=lazy src=media/01-list.jpg></figure><p>Github을 사용할 때 fork 리포지토리를 만들어 코드 변경 작업을 수행하는 것이 일반적입니다.
+포크된 리포지토리가 너무 오래되거나, 원본 리포지토리 병합 요청(”<strong>pull request</strong>”)이 반려되는 경우,
+포크된 리포지토리에 원본 리포지토리 변경 사항을 적용해야 하는 경우가 있습니다.
+포크된 리포지토리에 원본 리포지토리 변경 사항을 반영하는 방법을 정리합니다.</p><h2 id=github에서-fork를-왜하는가>github에서 Fork를 왜하는가?</h2><p>github 등 git 서비스에서 commit 권한이 없는 리포지토리를 테스트하거나 대상 리포지토리을 변경하는 목적으로 fork 기능을 사용합니다.
+다른 계정(Account) 혹은 조직(Organization)의 리포지토리를 fork 하면 해당 리포지토리는 사용자의 계정으로 복제됩니다. &lt;그림 1참조></p><blockquote id=img><figure><img alt="github 리포지토리를 Fork(분기)" decoding=async loading=lazy src=media/02-img010.png><figcaption><strong>그림 1</strong>:
+github 리포지토리를 Fork(분기)</figcaption></figure></blockquote><h2 id=fork-리포지토리에-원본-리포지토리-변경-반영>Fork 리포지토리에 원본 리포지토리 변경 반영</h2><p>포크된 리포지토리는 PC 혹은 노트북에 복제하고, 코드 변경의 버전을 관리합니다.</p><blockquote id=img><figure><img alt="git 로컬 리포지토리 복제(clone)" decoding=async loading=lazy src=media/03-img020.png><figcaption><strong>그림 2</strong>:
+git 로컬 리포지토리 복제(clone)</figcaption></figure></blockquote><p>Fork 시점이후 fork 된 리포지토리에는 원본 리포지토리 변경이 반영되지 않습니다.
+포크된 리포지토리에 원본 리포지토리의 변경 사항을 반영하는 절차는 다음과 같습니다.</p><ol><li>사용자 계정에 fork 되고 로컬 컴퓨터에 복제된 git 리포지토리에 원본 리포지토리의 remote repository 등록<ul><li>&lt;그림 3 참조></li><li>원격 원본 리포지토리 명: upstream (신규 추가)</li><li>fork 된 원격 리포지토리명: origin (git clone시 자동 생성됨)</li></ul></li><li>로컬 git 리포지토리에 원본 리포지토리의 변경 사항 반영(git pull)</li><li>로컬 git 리포지토리의 변경 사항을 fork된 repository에 반영 (git pull): &lt;그림 4 참조></li></ol><blockquote id=img><figure><img alt="원본 github 리포지토리 등록: upstream" decoding=async loading=lazy src=media/04-img030.png><figcaption><strong>그림 3</strong>:
+원본 github 리포지토리 등록: upstream</figcaption></figure></blockquote><p>&lt;그림 3>과 같이 로컬 git 리포지토리에 원본 리포지토리를 remote repository로 등록합니다.
+원본 리포지토리 명으로 “<strong>upstream</strong>“을 사용하는 것이 관례입니다.</p><blockquote id=img><figure><img alt="원본 리포지토리의 변경 사항 fork 리포지토리에 반영" decoding=async loading=lazy src=media/05-img040.png><figcaption><strong>그림 4</strong>:
+원본 리포지토리의 변경 사항 fork 리포지토리에 반영</figcaption></figure></blockquote><h2 id=데모>데모</h2><p>다음 github 리포지토리를 데모로 사용합니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>리포지토리 유형</th><th>리포지토리 URL</th><th>{GIT_URL}</th></tr></thead><tbody><tr><td>원본 리포지토리</td><td><a href=https://github.com/oracloud-kr/oracloud_repo>https://github.com/oracloud-kr/oracloud_repo</a></td><td>git@github.com:oracloud-kr/oracloud_repo.git</td></tr><tr><td>Fork 리포지토리</td><td><a href=https://github.com/taewanme/oracloud_repo>https://github.com/taewanme/oracloud_repo</a></td><td>git@github.com:taewanme/oracloud_repo.git</td></tr></tbody></table></div><h3 id=fork-된-리포지토리-로컬-복제>포크된 리포지토리 로컬 복제</h3><p>&lt;그림 2>와 같이 fork 된 리포지토리를 로컬에 복제하는 명령은 다음과 같습니다.</p><ul><li>git 복제 명령은 다음과 같습니다.</li></ul><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>git clone {GIT_URL}
+</code></pre></div><p>복제된 로컬 복제 예는 다음과 같습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt; git clone git@github.com:taewanme/oracloud_repo.git
+Cloning into 'oracloud_repo'...
+remote: Counting objects: 1524, done.
+remote: Total 1524 (delta 0), reused 0 (delta 0), pack-reused 1524
+Receiving objects: 100% (1524/1524), 2.69 MiB | 879.00 KiB/s, done.
+Resolving deltas: 100% (899/899), done.
+&gt; cd oracloud_repo
+~/oracloud_repo &gt; ls
+LICENSE       archetypes       static
+README.md     config.toml      content
+~/oracloud_repo &gt;
+</code></pre></div><h3 id=로컬-git-리포지토리에-원격-리포지토리-등록>로컬 git 리포지토리에 원격 리포지토리 등록</h3><p>원본 리포지토리를 로컬 git 리포지토리의 원격 등록 명령은 다음과 같습니다.</p><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>git remote add {REPOSITORY_NAME} {GIT_URL}
+</code></pre></div><p>&lt;그림 3>과 같이 로컬 git 리포지토리에 원본 리포지토리를 원격 리포지토리로 등록하는 데모는 다음과 같습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/oracloud_repo &gt; git remote add upstream git@github.com:oracloud-kr/oracloud_repo.git
+~/oracloud_repo &gt; git remote -v
+origin	git@github.com:taewanme/oracloud_repo.git (fetch)
+origin	git@github.com:taewanme/oracloud_repo.git (push)
+upstream	git@github.com:oracloud-kr/oracloud_repo.git (fetch)
+upstream	git@github.com:oracloud-kr/oracloud_repo.git (push)
+~/oracloud_repo &gt;
+</code></pre></div><h3 id=원본-git-remote로부터-로컬-리포지토리-업데이트>원본 git remote로부터 로컬 리포지토리 업데이트</h3><p>&lt;그림 4>와 같이 git pull 명령을 이용하여 원본 git 리포지토리로 부터 로컬 리포지토리로 변경 사항을 받을 수 있습니다.
+명령은 다음과 같습니다.</p><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>git pull {REMOTE_ORIGIN_REPO_NAME} {BRANCH_NAME_OF_LOCAL_REPO}
+</code></pre></div><p>&lt;그림 4>와 로컬 git 리포지토리에 원본 리포지토리의 변경 사항을 반영하는 데모는 다음과 같습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/oracloud_repo &gt; git pull upstream master
+remote: Counting objects: 806, done.
+remote: Compressing objects: 100% (74/74), done.
+remote: Total 806 (delta 446), reused 473 (delta 426), pack-reused 300
+Receiving objects: 100% (806/806), 254.99 KiB | 310.00 KiB/s, done.
+Resolving deltas: 100% (568/568), completed with 53 local objects.
+From github.com:oracloud-kr/oracloud_repo
+ * branch            master     -&gt; FETCH_HEAD
+ * [new branch]      master     -&gt; upstream/master
+Updating 23da8f3..5b810be
+Fast-forward
+ config.toml                                              |    3 +-
+ config.toml.production                                   |    5 +-
+ content/opc-iaas.md                                      |   14 +-
+ themes/mainroad/static/css/minsu.css                     |   20 +-
+ themes/mainroad/static/css/style.css                     |   88 ++++---
+ themes/mainroad/static/css/style.css.org                 | 1120 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 76 files changed, 4670 insertions(+), 218 deletions(-)
+ create mode 100644 content/post/DVCS001.md
+ create mode 100644 content/post/DVCS002.md
+ create mode 100644 themes/mainroad/layouts/partials/widgets/map.html
+ create mode 100644 themes/mainroad/static/css/style.css.org
+~/oracloud_repo &gt;
+</code></pre></div><h3 id=원본-리포지토리-변경-사항-fork-된-리포지토리에-반영>원본 리포지토리 변경 사항 포크된 리포지토리에 반영</h3><p>&lt;그림 4>와 같이 git push 명령을 이용하여 로컬 git 리포지토리에 적용한 원본 리포지토리의 변경 사항을 fork 된 리포지토리에 반영합니다.
+명령은 다음과 같습니다.</p><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>git push {REMOTE_FORKED_REPO_NAME} {BRANCH_NAME_OF_LOCAL_REPO}
+</code></pre></div><p>&lt;그림 4>와 로컬 git 리포지토리에 원본 리포지토리의 변경 사항을 반영하는 데모는 다음과 같습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>~/oracloud_repo &gt; git push origin master
+Counting objects: 806, done.
+Delta compression using up to 8 threads.
+Compressing objects: 100% (245/245), done.
+Writing objects: 100% (806/806), 252.73 KiB | 0 bytes/s, done.
+Total 806 (delta 568), reused 774 (delta 544)
+remote: Resolving deltas: 100% (568/568), completed with 39 local objects.
+To github.com:taewanme/oracloud_repo.git
+  23da8f3..5b810be  master -&gt; master
+~/oracloud_repo &gt;
+</code></pre></div><h2 id=요약>요약</h2><p>포크된 레타지토리는 생성 지점을 기준으로 이후에 발생한 원본 리포지토리의 변경이 반영되지는 않습니다.
+PC 혹은 노트북의 로컬 git 리포지토리를 경유하여 Fork된 리포지토리에 원본의 변경 사항을 반영할 수 있습니다.
+PC 혹은 노트북의 로컬 git 리포지토리에 “upstream”이라는 이름으로 원본 리포지토리를 등록하고 git pull과 git push 명령으로
+&lt;그림 4>와 같은 절차로 원본의 변경 사항을 fork 리포지토리에 반영할 수 있습니다.</p></div></div><footer class=post-footer><nav class=post-tags aria-label="글 태그"><span aria-hidden=true>태그</span><ul class=card-tags><li><a href=/taewan-kim-site/tags/devops/ rel=tag>#DevOps</a></li></ul></nav><section class=post-author aria-labelledby=post-author-name><img src=/taewan-kim-site/images/taewan-kim-author.jpg width=354 height=348 alt loading=lazy decoding=async><div><p class=post-author-label>작성자</p><h2 id=post-author-name>김태완</h2><p class=post-author-bio>1999년부터 Java, 미들웨어, 데이터베이스, 클라우드, 인공지능 기술을 다뤄 왔습니다. 이 블로그에는 클라우드, 데이터 플랫폼, 생성형 AI와 에이전트를 다루며 얻은 경험을 기록합니다.</p><a class=post-author-email href=mailto:iamtaewan@gmail.com>iamtaewan@gmail.com</a></div></section><aside class=post-note aria-labelledby=post-note-title><h2 id=post-note-title>개인 견해 안내</h2><p>이 저작물은 Oracle과 관계없이 개인으로서 개인의 시간을 할애하여 작성된 글 입니다. 본 글의 내용, 입장, 예측은 Oracle을 공식적으로 절대 대변하지 않습니다.</p></aside><nav class=post-neighbors aria-label="이전 및 다음 글"><a rel=prev href=/taewan-kim-site/post/misunderstanding_on_oracle/><span>← 이전 글</span><strong>'오라클은 Java EE를 떠넘기려 한다' 기사의 팩트 체크</strong></a>
+<a rel=next href=/taewan-kim-site/post/python_virtual_env/><span>다음 글 →</span><strong>파이썬 가상 개발 환경 구성: pyenv, virtualenv, autoenv, pip</strong></a></nav></footer></article></main><script type=module src=/taewan-kim-site/js/code.4b997e3250f176ec063cd05364f0a80a9d71ed56883fc1d72c97622e13583494.js integrity="sha256-S5l+MlDxduwGPNBTZPCoCp1x7VaIP8HXLJdiLhNYNJQ="></script><footer class=site-footer><div class="shell footer-inner"><a class=footer-brand href=/taewan-kim-site/>taewan.kim</a><nav class="social-nav footer-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+<span>YouTube</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://github.com/hi-taewan><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg>
+<span>GitHub</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://x.com/iamtaewan><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg>
+<span>X</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li></ul></nav><span>© 2026 김태완</span></div></footer></body></html>

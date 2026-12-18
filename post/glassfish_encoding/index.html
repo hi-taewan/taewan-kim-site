@@ -1,0 +1,126 @@
+<!doctype html><html lang=ko-KR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GlassFish의 asadmin 명령어 한글 깨짐 현상 · taewan.kim</title><meta name=description content="GlassFish 3.1에서 asadmin을 실행할 때 한글 도움말이 깨진 문제를 기록했습니다. 실행 스크립트에 UTF-8 설정을 추가하고, 같은 명령을 다시 실행해 출력이 정상인지 확인합니다."><link rel=canonical href=https://hi-taewan.github.io/taewan-kim-site/post/glassfish_encoding/><meta property="og:title" content="GlassFish의 asadmin 명령어 한글 깨짐 현상 · taewan.kim"><meta property="og:description" content="GlassFish 3.1에서 asadmin을 실행할 때 한글 도움말이 깨진 문제를 기록했습니다. 실행 스크립트에 UTF-8 설정을 추가하고, 같은 명령을 다시 실행해 출력이 정상인지 확인합니다."><meta property="og:url" content="https://hi-taewan.github.io/taewan-kim-site/post/glassfish_encoding/"><meta property="og:type" content="article"><link rel=icon href=/taewan-kim-site/favicon.png><link rel=stylesheet href=/taewan-kim-site/css/site.min.38065a6062391d8ea3538cb496975742058f7494f3f0e1898e98a4688e382920.css integrity="sha256-OAZaYGI5HY6jU4y0lpdXQgWPdJTz8OGJjpikaI44KSA="></head><body><a class=skip-link href=#main-content>본문으로 건너뛰기</a><header class=site-header><div class="header-inner shell"><a class=brand href=/taewan-kim-site/><span class=brand-mark aria-hidden=true>tk</span><span>taewan.kim</span></a><nav class=site-nav aria-label="주 메뉴"><a href=/taewan-kim-site/>홈</a>
+<a href=/taewan-kim-site/activities/>대외 활동</a>
+<a href=/taewan-kim-site/tags/>태그</a>
+<a href=/taewan-kim-site/index.xml>RSS</a></nav></div></header><main id=main-content class="article-shell shell"><nav class=breadcrumb aria-label="현재 위치"><a href=/taewan-kim-site/>전체 글</a><span aria-hidden=true>/</span><span>기술 공유</span></nav><article><header class=article-header><h1>GlassFish의 asadmin 명령어 한글 깨짐 현상</h1><p>GlassFish 3.1에서 asadmin을 실행할 때 한글 도움말이 깨진 문제를 기록했습니다. 실행 스크립트에 UTF-8 설정을 추가하고, 같은 명령을 다시 실행해 출력이 정상인지 확인합니다.</p><div class=article-meta><span>김태완</span>
+<time datetime=2011-04-05>2011.04.05</time><ul class=card-tags aria-label=태그><li><a href=/taewan-kim-site/tags/tech-tip/>#Tech Tip</a></li></ul></div></header><div class=article-layout><aside class=article-side><nav class="social-nav sidebar-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw aria-label=YouTube title=YouTube><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a></li><li><a class=social-link href=https://github.com/hi-taewan aria-label=GitHub title=GitHub><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg></a></li><li><a class=social-link href=https://x.com/iamtaewan aria-label=X title=X><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg></a></li></ul></nav></aside><div class=prose><p>예전 2011년에 devtainer.blogspot.kr 블로그에 썼던 글입니다.
+추억으로 보관합니다.</p><h2 id=원문-http-devtainer-blogspot-jp-2011-04-glassfish-asadmin-html>원문: <a href=http://devtainer.blogspot.jp/2011/04/glassfish-asadmin.html>http://devtainer.blogspot.jp/2011/04/glassfish-asadmin.html</a></h2><p>GlassFish를 설치하고 “asadmin”를 실행하면 한글이 깨지는 현상이 발생합니다. 다음은 GlassFish 3.1을 설치하고 asadmin을 수행한 결과 입니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>taewan:bin taewankim$ ./asadmin
+?????Ϸ??? "exit"??, ?¶??? ?????? ?????? "help"?? ????մϴ?.
+asadmin&gt; help
+
+??ƿ??Ƽ ????                                         asadmin(1M)
+
+NAME
+     asadmin  -  Oracle  GlassFish  Server??  ????  ????   ?۾???
+     ?????ϱ? ???? ??ƿ??Ƽ?Դϴ?.
+
+SYNOPSIS
+     asadmin [--host host]
+     [--port port]
+     [--user admin-user]
+     [--passwordfile filename]
+     [--terse={true|false}]
+     [--secure={false|true}]
+     [--echo={true|false}]
+     [--interactive={true|false}]
+     [--help]
+     [subcommand [options] [operands]]
+
+DESCRIPTION
+     Oracle GlassFish Server?? ???? ???? ?۾??? ?????Ϸ???  asad-
+     min  ??ƿ??Ƽ??  ????մϴ?.  ????  ?ܼ?  ???????̽? ??? ??
+     ??ƿ??Ƽ?? ????? ?? ?ֽ??ϴ?.
+
+  asadmin ??ƿ??Ƽ?? ???? ????
+     ???? ?????? ???? ????  ????  ?Ǵ?  ?۾???  ?ĺ??մϴ?.  ????
+     ??????  ??ҹ??ڸ? ?????մϴ?. ?? ???? ?????? ???? ???? ????
+     ?Ǵ? ???? ???? ?????Դϴ?.
+
+         o    ???? ???? ?????? DAS(?????? ????  ????)??  ????????
+              ?ʰ?   ??????   ??  ?ֽ??ϴ?.  ?׷???  ????  ??????
+              ?????ϰ?  ??ġ  ???丮   ??   ??????   ???丮??
+              ?׼????Ϸ???  ???????? ȣ?????ϴ? ?ý??ۿ? ????ڰ?
+              ?α??εǾ? ?־?? ?մϴ?.
+
+         o    ???? ???? ?????? ?׻? DAS??  ?????ϰ?  ?ű⼭  ????
+              ?????? ?????Ͽ? ????˴ϴ?. DAS?? ?????ؾ? ?մϴ?.
+
+  asadmin ??ƿ??Ƽ ?ɼ? ?? ???? ???? ?ɼ?
+     ?ɼ???  asadmin  ??ƿ??Ƽ  ??  ?ش?   ????   ??????   ??????
+     ?????մϴ?. ???? ?ɼ??? ??ҹ??ڸ? ?????մϴ?.
+
+     asadmin ??ƿ??Ƽ???? ???? ?????? ?ɼ??? ?ֽ??ϴ?.
+
+         o    asa??. ???̷???  ?ɼ???   asadmin
+              ??ƿ??Ƽ??  ??????  ??????????  ????  ?????? ??????
+              ???????? ?ʽ??ϴ?.  asadmin  ??ƿ??Ƽ  ?ɼ???  ????
+              ??????  ?տ?  ??ġ?ϰų? ?ڿ? ??ġ?? ?? ?????? ????
+              ???? ?ڿ? ??ġ?? asadmin ??ƿ??Ƽ  ?ɼ???  ??????
+              ?ʽ??ϴ?.  ??? asadmin ??ƿ??Ƽ ?ɼ??? ???? ??????
+--??Ÿ--
+</code></pre></div><p>위 테스트는 Mac OS에서 실행한 결과 입니다. 이와 같이 한글 깨짐 현상이 발생한 경우 /glassfish/bin 디렉터리의 asadmin 혹은 asadmin.bat파일을 열어 마지막 라인을 다음과 같이 수정하고 다시 실행하면 해결 됩니다.</p><div class=code-block data-code-block data-language=bash><div class=code-header><span>Bash</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>## 수정전
+# exec "$JAVA" -jar "$AS_INSTALL_LIB/admin-cli.jar" "$@"
+
+## 수정후
+exec "$JAVA" -Dfile.encoding=UTF-8 -jar "$AS_INSTALL_LIB/admin-cli.jar" "$@"
+</code></pre></div><p>asadmin 쉘을 수정하고 재시작하면 한글 깨짐 현상이 해결된 것을 확인 할 수 있습니다.</p><div class=code-block data-code-block data-language=shellsession><div class=code-header><span>터미널</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>taewan:bin taewankim$ ./asadmin
+종료하려면 "exit"를, 온라인 도움말을 보려면 "help"를 사용합니다.
+asadmin&gt; help
+
+유틸리티 명령                                         asadmin(1M)
+
+NAME
+     asadmin  -  Oracle  GlassFish  Server에  대한  관리   작업을
+     수행하기 위한 유틸리티입니다.
+
+SYNOPSIS
+     asadmin [--host host]
+     [--port port]
+     [--user admin-user]
+     [--passwordfile filename]
+     [--terse={true|false}]
+     [--secure={false|true}]
+     [--echo={true|false}]
+     [--interactive={true|false}]
+     [--help]
+     [subcommand [options] [operands]]
+
+DESCRIPTION
+     Oracle GlassFish Server에 대한 관리 작업을 수행하려면  asad-
+     min  유틸리티를  사용합니다.  관리  콘솔  인터페이스 대신 이
+     유틸리티를 사용할 수 있습니다.
+
+  asadmin 유틸리티의 하위 명령
+     하위 명령은 수행 중인  연산  또는  작업을  식별합니다.  하위
+     명령은  대소문자를 구분합니다. 각 하위 명령은 로컬 하위 명령
+     또는 원격 하위 명령입니다.
+
+         o    로컬 하위 명령은 DAS(도메인 관리  서버)를  실행하지
+              않고   실행할   수  있습니다.  그러나  하위  명령을
+              실행하고  설치  디렉토리   및   도메인   디렉토리에
+              액세스하려면  도메인을 호스팅하는 시스템에 사용자가
+              로그인되어 있어야 합니다.
+
+         o    원격 하위 명령은 항상 DAS에  연결하고  거기서  하위
+              명령을 실행하여 실행됩니다. DAS를 실행해야 합니다.
+
+  asadmin 유틸리티 옵션 및 하위 명령 옵션
+     옵션은  asadmin  유틸리티  및  해당   하위   명령의   동작을
+     제어합니다. 또한 옵션은 대소문자를 구분합니다.
+
+     asadmin 유틸리티에는 다음 유형의 옵션이 있습니다.
+
+         o    asa션. 션이러한  옵션은   asadmin
+              유틸리티의  동작을  제어하지만  하위  명령의 동작은
+              제어하지 않습니다.  asadmin  유틸리티  옵션은  하위
+              명령의  앞에  위치하거나 뒤에 위치할 수 있지만 하위
+              명령 뒤에 위치한 asadmin 유틸리티  옵션은  사용되지
+              않습니다.  모든 asadmin 유틸리티 옵션은 하위 명령의
+--기타--
+</code></pre></div></div></div><footer class=post-footer><nav class=post-tags aria-label="글 태그"><span aria-hidden=true>태그</span><ul class=card-tags><li><a href=/taewan-kim-site/tags/tech-tip/ rel=tag>#Tech Tip</a></li></ul></nav><section class=post-author aria-labelledby=post-author-name><img src=/taewan-kim-site/images/taewan-kim-author.jpg width=354 height=348 alt loading=lazy decoding=async><div><p class=post-author-label>작성자</p><h2 id=post-author-name>김태완</h2><p class=post-author-bio>1999년부터 Java, 미들웨어, 데이터베이스, 클라우드, 인공지능 기술을 다뤄 왔습니다. 이 블로그에는 클라우드, 데이터 플랫폼, 생성형 AI와 에이전트를 다루며 얻은 경험을 기록합니다.</p><a class=post-author-email href=mailto:iamtaewan@gmail.com>iamtaewan@gmail.com</a></div></section><aside class=post-note aria-labelledby=post-note-title><h2 id=post-note-title>개인 견해 안내</h2><p>이 저작물은 Oracle과 관계없이 개인으로서 개인의 시간을 할애하여 작성된 글 입니다. 본 글의 내용, 입장, 예측은 Oracle을 공식적으로 절대 대변하지 않습니다.</p></aside><nav class=post-neighbors aria-label="이전 및 다음 글"><a rel=prev href=/taewan-kim-site/post/seam_ip_address/><span>← 이전 글</span><strong>Seam - 사용자 IP 주소 확인</strong></a>
+<a rel=next href=/taewan-kim-site/post/worker_in_masscom/><span>다음 글 →</span><strong>텔레비전에 내가 나왔으면~~</strong></a></nav></footer></article></main><script type=module src=/taewan-kim-site/js/code.4b997e3250f176ec063cd05364f0a80a9d71ed56883fc1d72c97622e13583494.js integrity="sha256-S5l+MlDxduwGPNBTZPCoCp1x7VaIP8HXLJdiLhNYNJQ="></script><footer class=site-footer><div class="shell footer-inner"><a class=footer-brand href=/taewan-kim-site/>taewan.kim</a><nav class="social-nav footer-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+<span>YouTube</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://github.com/hi-taewan><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg>
+<span>GitHub</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://x.com/iamtaewan><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg>
+<span>X</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li></ul></nav><span>© 2026 김태완</span></div></footer></body></html>

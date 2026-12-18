@@ -1,0 +1,111 @@
+<!doctype html><html lang=ko-KR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Docker Image: 파이썬 기반 머신러닝 학습용 이미지 · taewan.kim</title><meta name=description content="Python 기반으로 머신러닝을 학습할 때 사용할 목적으로 만든 docker 이미지입니다."><link rel=canonical href=https://hi-taewan.github.io/taewan-kim-site/post/python_env_for_machine_learning/><meta property="og:title" content="Docker Image: 파이썬 기반 머신러닝 학습용 이미지 · taewan.kim"><meta property="og:description" content="Python 기반으로 머신러닝을 학습할 때 사용할 목적으로 만든 docker 이미지입니다."><meta property="og:url" content="https://hi-taewan.github.io/taewan-kim-site/post/python_env_for_machine_learning/"><meta property="og:type" content="article"><link rel=icon href=/taewan-kim-site/favicon.png><link rel=stylesheet href=/taewan-kim-site/css/site.min.38065a6062391d8ea3538cb496975742058f7494f3f0e1898e98a4688e382920.css integrity="sha256-OAZaYGI5HY6jU4y0lpdXQgWPdJTz8OGJjpikaI44KSA="></head><body><a class=skip-link href=#main-content>본문으로 건너뛰기</a><header class=site-header><div class="header-inner shell"><a class=brand href=/taewan-kim-site/><span class=brand-mark aria-hidden=true>tk</span><span>taewan.kim</span></a><nav class=site-nav aria-label="주 메뉴"><a href=/taewan-kim-site/>홈</a>
+<a href=/taewan-kim-site/activities/>대외 활동</a>
+<a href=/taewan-kim-site/tags/>태그</a>
+<a href=/taewan-kim-site/index.xml>RSS</a></nav></div></header><main id=main-content class="article-shell shell"><nav class=breadcrumb aria-label="현재 위치"><a href=/taewan-kim-site/>전체 글</a><span aria-hidden=true>/</span><span>AI</span></nav><article><header class=article-header><h1>Docker Image: 파이썬 기반 머신러닝 학습용 이미지</h1><p>Python 기반으로 머신러닝을 학습할 때 사용할 목적으로 만든 docker 이미지입니다.</p><div class=article-meta><span>김태완</span>
+<time datetime=2018-07-06>2018.07.06</time><ul class=card-tags aria-label=태그><li><a href=/taewan-kim-site/tags/aiml/>#AIML</a></li><li><a href=/taewan-kim-site/tags/container/>#Container</a></li></ul></div></header><div class=article-layout><aside class=article-side><div class=article-toc><h2>목차</h2><nav id=TableOfContents><ul><li><a href=#taewanme-pyml-컨테이너-이미지>taewanme/pyml 컨테이너 이미지</a></li><li><a href=#pyml-이미지-설치-컨테이너-실행-종료-및-삭제>pyml 이미지 설치, 컨테이너 실행, 종료 및 삭제</a><ul><li><a href=#pyml-더커-이미지-설치>pyml 더커 이미지 설치</a></li><li><a href=#pyml-컨테이어-실행>pyml 컨테이어 실행</a></li></ul></li><li><a href=#주요-라이브러리-버전>주요 라이브러리 버전</a><ul><li><a href=#컨테이너의-jupyter-서비스-접속-및-활용>컨테이너의 jupyter 서비스 접속 및 활용</a></li><li><a href=#컨테이너의-jupyter-종료>컨테이너의 jupyter 종료</a></li><li><a href=#pyml-컨테이너의-삭제>pyml 컨테이너의 삭제</a></li><li><a href=#pyml-더커-이미지-삭제>PYML 더커 이미지 삭제</a></li></ul></li><li><a href=#pyml-구성-라이브러리>pyml 구성 라이브러리</a></li><li><a href=#요약>요약</a></li></ul></nav></div><nav class="social-nav sidebar-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw aria-label=YouTube title=YouTube><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a></li><li><a class=social-link href=https://github.com/hi-taewan aria-label=GitHub title=GitHub><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg></a></li><li><a class=social-link href=https://x.com/iamtaewan aria-label=X title=X><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg></a></li></ul></nav></aside><div class=prose><figure><img alt="Docker Image: 파이썬 기반 머신러닝 학습용 이미지 " decoding=async loading=lazy src=media/01-010.jpg></figure><p>파이썬을 기반으로 머신러닝이나 딥러닝 작업을 진행할 때 가장 귀찮고 꺼려지는 작업은 기본 환경을 준비하는 과정입니다.
+파이썬 기본 환경을 효과적으로 관리하기 위해서 Docker Image 형태로 PYML을 만들었습니다.
+PYML은 텐서플로우, 파이토치, 케라스 및 Scikit-Learn을 활용하여 데이터를 분석할 수 있는 환경이며 UI로 IPython을 사용합니다.</p><h2 id=taewanme-pyml-컨테이너-이미지>taewanme/pyml 컨테이너 이미지</h2><p>pyml 더커 이미지는 docker hub에 자동 빌드 프로젝트 형태로 배포되어 있습니다. pyml을 관리하는 레파지토리 주소는 다음 URL과 같습니다.</p><ul><li><a href=https://hub.docker.com/r/taewanme/pyml/>https://hub.docker.com/r/taewanme/pyml/</a></li></ul><p>2018년 7월 5일 현재 최신 버전은 0.1.07입니다. 위 레파지토리의 tag <code>Tags</code> 텝에서 pyml의 최신 이미지 버전을 확인할 수 있습니다.</p><p>이 컨테이너에는 다음과 같은 라이브러리가 설치 되어 있습니다.</p><ul><li>numpy</li><li>Pandas</li><li>scrapy</li><li>sklearn</li><li>bokeh</li><li>scipy</li><li>keras</li><li>tensorflow</li><li>pythorch</li><li>konlpy</li></ul><p>이 이미지의 빌드 스크립트는 아래 레파지터리의 Dockerfiles 텝에서 확인할 수 있습니다.</p><ul><li><a href=https://hub.docker.com/r/taewanme/pyml/~/dockerfile/>https://hub.docker.com/r/taewanme/pyml/~/dockerfile/</a></li></ul><p><img alt decoding=async loading=lazy src=media/02-010.jpg></p><h2 id=pyml-이미지-설치-컨테이너-실행-종료-및-삭제>pyml 이미지 설치, 컨테이너 실행, 종료 및 삭제</h2><p>현재 사용 중인 운영체제에 Docker가 설치되어 있다고 가정하고 이미지를 설치 실행 및 종료하는 방법을 소개합니다.</p><h3 id=pyml-더커-이미지-설치>pyml 더커 이미지 설치</h3><p>다음 명령으로 더커 이미지를 설치할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt; docker pull taewanme/pyml:0.1.07
+
+0.1.07: Pulling from taewanme/pyml
+b234f539f7a1: Already exists
+55172d420b43: Already exists
+5ba5bbeb6b91: Already exists
+43ae2841ad7a: Already exists
+f6c9c6de4190: Already exists
+cf5157da4fc3: Pull complete
+6ff16b04ac5c: Pull complete
+5f9bd51c41f4: Pull complete
+5a72f6c1bc04: Pull complete
+3ad5a6e64a3c: Pull complete
+3add21ca39c9: Pull complete
+12f721ff0f07: Pull complete
+Digest: sha256:c02dc2009b3bc20cb952fa27bfde64acf200acca75c250da97593c8c2b0ba83e
+Status: Downloaded newer image for taewanme/pyml:0.1.07
+&gt;
+</code></pre></div><p>다음 명령으로 이미지 설치를 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt; docker images --all
+
+REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+taewanme/pyml       0.1.07              823a55c894d0        19 hours ago        1.87GB
+&gt;
+</code></pre></div><h3 id=pyml-컨테이어-실행>pyml 컨테이어 실행</h3><p>다음 명령으로 더커 컨테이너를 실행할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt;docker run -itd -p 8888:8888 -p 6006:6006   \
+-v /devspace/pytorch:/root/ipython   \
+--name pyml      \
+taewanme/pyml:0.1.07
+
+&gt;0b5ee2af902ea823ff0372a9ccc0fbe194eb1c52152de14933da8bce0d0da241
+</code></pre></div><p><code>docker run -idt</code> 명령으로 데몬 형태로 더커 컨테이너를 실행합니다. <code>-p</code><code>,</code><code>-v</code><code>,</code><code>--name</code>``` 옵션으로 포토 설정, 디텍러티 볼륨 마운트 및 컨테이너 명을 설정합니다.</p><h2 id=주요-라이브러리-버전>주요 라이브러리 버전</h2><p>실행 옵션은 다음과 같이 정리할 수 있습니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>옵션</th><th>옵션 설명</th><th>현제 설정값</th><th>설정값 섦명</th></tr></thead><tbody><tr><td>-p</td><td>포트 설정, 호스트 컴퓨터 포트와 더커 컨테이너의 포트 포워드 설정</td><td>-p 8888:8888<br>-p 6006:6006</td><td>호스트 8888 포트를 컨테이너 8888에 연결호스트 6666 포트를 컨테이너 6666에 연결</td></tr><tr><td>-v</td><td>볼륨 설정, 호스트 컴퓨터 디텍터리를 더커 컨테이너에 마운트</td><td>-v /devspace/pytorch:/root/ipython</td><td>호스트 /devspace/pytorch를 컨테이너 /root/ipython에 마운트</td></tr><tr><td>–name</td><td>컨테이너 이름 설정</td><td>–name pyml</td><td>컨테이너 명 pyml로 설정</td></tr></tbody></table></div><p>컨테이너가 실행되면 다음 명령으로 컨테이너 실행 상태를 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt; docker ps --all
+
+CONTAINER ID        IMAGE                  COMMAND                  CREATED             STATUS              PORTS                                            NAMES
+0b5ee2af902e        taewanme/pyml:0.1.07   "/bin/bash start-not…"   3 minutes ago       Up 3 minutes        0.0.0.0:6006-&gt;6006/tcp, 0.0.0.0:8888-&gt;8888/tcp   pyml
+&gt;
+</code></pre></div><h3 id=컨테이너의-jupyter-서비스-접속-및-활용>컨테이너의 jupyter 서비스 접속 및 활용</h3><p>컨테이너가 실행되면 <code>http://localhsot:8888</code> 주소로 jupyter에 접속할 수 있습니다.
+Jupyter에 접속하면 패스워드 요청 페이지가 오픈됩니다. 패스워드는 <code>Welcome1</code>입니다.</p><p><img alt decoding=async loading=lazy src=media/03-030.jpg></p><p>패스워드를 입력하고 이동한 페이지에서 노트북을 만들고 파이썬 코드르 수행할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/04-040.jpg></p><p>노크북을 만들면 다음과 같이 코드를 입력하고 수행할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/05-050.jpg></p><h3 id=컨테이너의-jupyter-종료>컨테이너의 jupyter 종료</h3><p><code>docker stop</code> 명령으로 컨테이너를 종료하고, <code>docker ps</code> 명령으로 컨테이너 프로세스 상태를 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt; docker stop pyml
+pyml
+&gt; docker ps -all
+CONTAINER ID        IMAGE                  COMMAND                  CREATED             STATUS                        PORTS               NAMES
+0b5ee2af902e        taewanme/pyml:0.1.07   "/bin/bash start-not…"   32 minutes ago      Exited (137) 11 seconds ago
+&gt;
+</code></pre></div><h3 id=pyml-컨테이너의-삭제>pyml 컨테이너의 삭제</h3><p><code>docker rm</code> 명령으로 컨테이너를 삭제하고, <code>docker container ls</code> 명령으로 컨테이너 목록을 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt; docker rm pyml
+pyml
+&gt; docker container ls -all
+CONTAINER ID        IMAGE               COMMAND             CREATED             STATUS              PORTS               NAMES
+&gt;
+</code></pre></div><h3 id=pyml-더커-이미지-삭제>PYML 더커 이미지 삭제</h3><p><code>docker rmi</code> 명령으로 이미지를 삭제하고, <code>docker images</code> 명령으로 더커 이미지을 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt; docker images
+REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+taewanme/pyml       0.1.07              823a55c894d0        20 hours ago        1.87GB
+&gt; docker rmi taewanme/pyml:0.1.07
+Untagged: taewanme/pyml:0.1.07
+Untagged: taewanme/pyml@sha256:c02dc2009b3bc20cb952fa27bfde64acf200acca75c250da97593c8c2b0ba83e
+Deleted: sha256:823a55c894d003b985736164a0e2753f3679c259f52031bc1fa0a33bf5bb204d
+Deleted: sha256:6ebf9e6163e3da895248c340984846e5ddb6bcbd6f9e5372e88ec02ad5accd0f
+Deleted: sha256:80dbc3fda391e5664252e36b0948c295bdcad68334c2fa92176dccfc5f0f32e0
+Deleted: sha256:fe7d183b729bbc766f5803fd19e149db4f69bdc07d160d4b6ed2720dccb3ed4f
+Deleted: sha256:66c8bb652e6f7b792aadba8b3e95ccf6f278be866a2a03bb8692733cd923fef2
+Deleted: sha256:d17ccf6f6dcffee261a47dc6f363c4019024f075fdf442d32cae5bbf8f771d61
+Deleted: sha256:9d27577fdbc5a9c7efc2a04f4537d9c001b719b06c557980019868b49457beda
+Deleted: sha256:b6708b96d9c7e3a1422347357a97e15d0438db3fa05ce0fff4cb11ad50c1ea2b
+Deleted: sha256:ef572e1ba2ecca900f0ec3db00e997de12dd380ce3e360b5813fd75920232359
+Deleted: sha256:98fc4d5421178c7be7d5718d2d44abba8053dc5c712e51658fe5b872675b4f7a
+Deleted: sha256:7b2cc05dfd889e28234f8831c80ac20cf299d5bbebbbac013f8f7d2b7abc0d65
+Deleted: sha256:6b0187d1cdff63eb5966ac72bf4ccd96150586c1409eb858bb98783f02018ee7
+Deleted: sha256:644879075e24394efef8a7dddefbc133aad42002df6223cacf98bd1e3d5ddde2
+&gt; docker images
+REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+&gt;
+</code></pre></div><h2 id=pyml-구성-라이브러리>pyml 구성 라이브러리</h2><p>pyml에서는 다음과 같은 라이브러리가 설치됩니다.</p><p><code>pip freeze</code>로 설치된 라이브러리를 확인하면 120여개의 라이브러리가 설치됩니다. 주요 라이브러리 버전은 다음과 같습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>beautifulsoup4==4.6.0
+bokeh==0.13.0
+h5py==2.8.0
+html5lib==0.9999999
+ipykernel==4.8.2
+ipython==6.4.0
+ipython-genutils==0.2.0
+jupyter==1.0.0
+Keras==2.2.0
+Keras-Applications==1.0.2
+Keras-Preprocessing==1.0.1
+lxml==4.2.3
+matplotlib==2.2.2
+mistune==0.8.3
+networkx==2.1
+nltk==3.3
+numpy==1.14.5
+pandas==0.23.1
+scikit-learn==0.19.1
+scipy==1.1.0
+Scrapy==1.5.0
+seaborn==0.8.1
+tensorboard==1.8.0
+tensorflow==1.8.0
+torch==0.4
+torchvision==0.2.1
+xlrd==1.1.0
+</code></pre></div><h2 id=요약>요약</h2><p>taewanme/pyml 더커 이미지는 파이썬 기반의 기계학습/딥러닝 실행환경입니다. 다음 명령으로 pyml을 설치하고 실행할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>&gt; docker pull taewanme/pyml:0.1.07
+&gt; docker run -itd -p 8888:8888 -p 6006:6006 -v /devspace/pytorch:/root/ipython --name pyml taewanme/pyml:0.15
+</code></pre></div><p>실행시 포트 매핑과 볼륨 지정이 필요합니다. pyml 컨테이너는 Jupyter UI를 제공하며 패스워드는 <code>Welcome1</code>입니다.</p></div></div><footer class=post-footer><nav class=post-tags aria-label="글 태그"><span aria-hidden=true>태그</span><ul class=card-tags><li><a href=/taewan-kim-site/tags/aiml/ rel=tag>#AIML</a></li><li><a href=/taewan-kim-site/tags/container/ rel=tag>#Container</a></li></ul></nav><section class=post-author aria-labelledby=post-author-name><img src=/taewan-kim-site/images/taewan-kim-author.jpg width=354 height=348 alt loading=lazy decoding=async><div><p class=post-author-label>작성자</p><h2 id=post-author-name>김태완</h2><p class=post-author-bio>1999년부터 Java, 미들웨어, 데이터베이스, 클라우드, 인공지능 기술을 다뤄 왔습니다. 이 블로그에는 클라우드, 데이터 플랫폼, 생성형 AI와 에이전트를 다루며 얻은 경험을 기록합니다.</p><a class=post-author-email href=mailto:iamtaewan@gmail.com>iamtaewan@gmail.com</a></div></section><aside class=post-note aria-labelledby=post-note-title><h2 id=post-note-title>개인 견해 안내</h2><p>이 저작물은 Oracle과 관계없이 개인으로서 개인의 시간을 할애하여 작성된 글 입니다. 본 글의 내용, 입장, 예측은 Oracle을 공식적으로 절대 대변하지 않습니다.</p></aside><nav class=post-neighbors aria-label="이전 및 다음 글"><a rel=prev href=/taewan-kim-site/cloud/bdc_object_storage_integration/><span>← 이전 글</span><strong>Oracle Big Data Cloud와 Object Storage 연동</strong></a>
+<a rel=next href=/taewan-kim-site/cloud/first_login_on_oracle_cloud/><span>다음 글 →</span><strong>Oracle cloud 사용자 첫 번째 로그인 절차</strong></a></nav></footer></article></main><script type=module src=/taewan-kim-site/js/code.4b997e3250f176ec063cd05364f0a80a9d71ed56883fc1d72c97622e13583494.js integrity="sha256-S5l+MlDxduwGPNBTZPCoCp1x7VaIP8HXLJdiLhNYNJQ="></script><footer class=site-footer><div class="shell footer-inner"><a class=footer-brand href=/taewan-kim-site/>taewan.kim</a><nav class="social-nav footer-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+<span>YouTube</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://github.com/hi-taewan><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg>
+<span>GitHub</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://x.com/iamtaewan><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg>
+<span>X</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li></ul></nav><span>© 2026 김태완</span></div></footer></body></html>

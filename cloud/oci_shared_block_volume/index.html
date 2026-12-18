@@ -1,0 +1,233 @@
+<!doctype html><html lang=ko-KR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>[OCFS2]OCI Shared Block Volume 구성 · taewan.kim</title><meta name=description content="OCI는 여러 Compute 인스턴스가 공유하는 shared Blokc Volume을 지원합니다. Shared Block Volume을 구성하는 방법을 소개합니다."><link rel=canonical href=https://hi-taewan.github.io/taewan-kim-site/cloud/oci_shared_block_volume/><meta property="og:title" content="[OCFS2]OCI Shared Block Volume 구성 · taewan.kim"><meta property="og:description" content="OCI는 여러 Compute 인스턴스가 공유하는 shared Blokc Volume을 지원합니다. Shared Block Volume을 구성하는 방법을 소개합니다."><meta property="og:url" content="https://hi-taewan.github.io/taewan-kim-site/cloud/oci_shared_block_volume/"><meta property="og:type" content="article"><link rel=icon href=/taewan-kim-site/favicon.png><link rel=stylesheet href=/taewan-kim-site/css/site.min.38065a6062391d8ea3538cb496975742058f7494f3f0e1898e98a4688e382920.css integrity="sha256-OAZaYGI5HY6jU4y0lpdXQgWPdJTz8OGJjpikaI44KSA="></head><body><a class=skip-link href=#main-content>본문으로 건너뛰기</a><header class=site-header><div class="header-inner shell"><a class=brand href=/taewan-kim-site/><span class=brand-mark aria-hidden=true>tk</span><span>taewan.kim</span></a><nav class=site-nav aria-label="주 메뉴"><a href=/taewan-kim-site/>홈</a>
+<a href=/taewan-kim-site/activities/>대외 활동</a>
+<a href=/taewan-kim-site/tags/>태그</a>
+<a href=/taewan-kim-site/index.xml>RSS</a></nav></div></header><main id=main-content class="article-shell shell"><nav class=breadcrumb aria-label="현재 위치"><a href=/taewan-kim-site/>전체 글</a><span aria-hidden=true>/</span><span>Cloud</span></nav><article><header class=article-header><h1>[OCFS2]OCI Shared Block Volume 구성</h1><p>OCI는 여러 Compute 인스턴스가 공유하는 shared Blokc Volume을 지원합니다. Shared Block Volume을 구성하는 방법을 소개합니다.</p><div class=article-meta><span>김태완</span>
+<time datetime=2020-03-09>2020.03.09</time><ul class=card-tags aria-label=태그><li><a href=/taewan-kim-site/tags/oci/>#OCI</a></li></ul></div></header><div class=article-layout><aside class=article-side><div class=article-toc><h2>목차</h2><nav id=TableOfContents><ul><li><a href=#사전-준비-사항>사전 준비 사항</a></li><li><a href=#멀티-compute-인스턴스-공유-볼륨-구성>멀티 Compute 인스턴스 공유 볼륨 구성</a><ul><li><a href=#1-compute-인스턴스-프로비저닝>1. Compute 인스턴스 프로비저닝</a></li><li><a href=#2-포트-공개-설정>2. 포트 공개 설정</a></li><li><a href=#3-공유-block-volume-생성>3. 공유 Block Volume 생성</a></li><li><a href=#4-compute에-block-volume-연결>4. Compute에 Block Volume 연결</a></li><li><a href=#5-2개-인스턴스에-ocfs2-설치-및-구성>5. 2개 인스턴스에 OCFS2 설치 및 구성</a></li><li><a href=#6-cluster-vm01-공유-볼륨-포맷-마운트>6. cluster-vm01 공유 볼륨 포맷/마운트</a></li><li><a href=#7-cluster-vm01-공유-볼륨-테스트>7. cluster-vm01 공유 볼륨 테스트</a></li><li><a href=#8-cluster-vm02-공유-볼륨-마운트>8. cluster-vm02 공유 볼륨 마운트</a></li><li><a href=#9-cluster-vm02-공유-볼륨-테스트>9. cluster-vm02 공유 볼륨 테스트</a></li></ul></li><li><a href=#요약>요약</a></li><li><a href=#참고자료>참고자료</a></li></ul></nav></div><nav class="social-nav sidebar-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw aria-label=YouTube title=YouTube><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a></li><li><a class=social-link href=https://github.com/hi-taewan aria-label=GitHub title=GitHub><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg></a></li><li><a class=social-link href=https://x.com/iamtaewan aria-label=X title=X><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg></a></li></ul></nav></aside><div class=prose><figure><img alt="[OCFS2]OCI Shared Block Volume 구성" decoding=async loading=lazy src=media/01-post2.jpg></figure><p>OCI(Oracle Cloud Infrastructure)는 여러 Compute 인스턴스가 공유하는 Block Volume을 지원합니다. 1개의 Block Volume을 2개 이 이상의 Compute 인스턴스가 마운트할 수 있습니다. 여러 Compute 인스턴스가 1개 Block Volume을 읽기/쓰기 모드로 마운트할 경우, 쓰기 중복을 방지하기 위해서 여러 Compute 인스턴스의 파일 쓰기를 조정하는 중재 소프트웨어가 필요합니다. 이런 중재 소프트웨어를 Clusterware라고 합니다.</p><p>OCI는 공유 볼륨을 지원하기 위해서 2020년 3월 현재 다음과 같은 3개 Clusterware를 지원합니다.</p><ul><li>OCSF2(Oracle Cluster File System Version 2)</li><li>GlusterFS</li><li>IBM Spectrum Scale</li></ul><p>이번 문서에서는 OCFS2를 사용하여 Block Volume을 공유하는 방법을 정리합니다. 데모 시나리오는 다음과 같습니다.</p><ul><li>2개 OCI Compute 인스턴스가 1개 Block Storage를 공유<ul><li>읽기/쓰기 모드로 공유</li></ul></li><li>구성 환경<ul><li>OCFS2 클러스터 이름: ociocfs2</li><li>공유 파일 시스템 포맷: ocfs2</li><li>공유 볼륨 마운트 포인트: /u01</li></ul></li></ul><h2 id=사전-준비-사항>사전 준비 사항</h2><p>이번 문서는 오라클 클라우드 Free Tier 계정을 생성하고 로그인한 상황을 전제로 합니다. 만약에 현재 오라클 클라우드 계정이 없는 상태라면, 다음 문서를 참조하여 오라클 클라우드 계정을 만들고 OCI 콘솔에 로그인하시기 바랍니다.</p><ul><li><a href=https://taewan.kim/oci_docs/10_quickstart/vcn/simple_vcn/>OCI FREE TIER 계정 등록[↗NW]</a></li><li><a href=https://taewan.kim/oci_docs/10_quickstart/first_sign_in_oci/>Free Tier 계정 첫 번째 로그인[↗NW]</a></li></ul><p>데모 진행을 위하여 다음과 같은 환경이 구성되어 있다고 가정합니다. 다음 자원이 없다면 “자원 생성 참조 문서“를 참조하여 해당 자원을 생성하시기 바랍니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>자원 유형</th><th>자원 이름</th><th>해당 자원을 포함하는 Compartment</th><th>자원 생성 참조 문서</th></tr></thead><tbody><tr><td>Compartment</td><td>sandbox</td><td>root</td><td><a href=https://taewan.kim/oci_docs/10_quickstart/create_compartment/>Compartment 추가[↗NW]</a></td></tr><tr><td>VCN</td><td>demo_vcn</td><td>root > sandbox</td><td><a href=https://taewan.kim/oci_docs/10_quickstart/vcn/simple_vcn/>간편 VCN 만들기[↗NW]</a></td></tr></tbody></table></div><h2 id=멀티-compute-인스턴스-공유-볼륨-구성>멀티 Compute 인스턴스 공유 볼륨 구성</h2><p>여러 Compute가 공유하는 Block Volume 구성은 다음과 같은 순서로 구성됩니다.</p><ol><li>Compute VM 인스턴스 프로비저닝</li><li>포트 공개 설정</li><li>공유 Block Volume 생성</li><li>Compute에 Block Volume 연결</li><li>2개 인스턴스에 OCFS2 설치 및 구성</li><li>cluster-vm01 공유 볼륨 포맷/마운트</li><li>cluster-vm01 공유 볼륨 테스트</li><li>cluster-vm02 공유 볼륨 마운트</li><li>cluster-vm02 공유 볼륨 테스트</li></ol><h3 id=1-compute-인스턴스-프로비저닝>1. Compute 인스턴스 프로비저닝</h3><p>OCFS2를 설치하고 Blokc Volume을 읽기/쓰기 모드로 공유할 Compute 인스턴스 2개를 만듭니다. 다음과 같은 설정으로 Compute 인스턴스 2개를 만드시기 바랍니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>설정 항목</th><th>cluster_vm01</th><th>cluster_vm02</th></tr></thead><tbody><tr><td>Name your instance</td><td>cluster-vm01</td><td>cluster-vm02</td></tr><tr><td>Operating System or Image Source</td><td>Oracle Linux 7.7</td><td>Oracle Linux 7.7</td></tr><tr><td>Availability Domain</td><td>AD 1</td><td>AD 1</td></tr><tr><td>Instance Type</td><td>Virtual Machine</td><td>Virtual Machine</td></tr><tr><td>Instance Shape</td><td>VM.Stanndard2.1</td><td>VM.Stanndard2.1</td></tr><tr><td>Virtaul cloud network compartment</td><td>sandbox</td><td>sandbox</td></tr><tr><td>Virtaul cloud network</td><td>demo_vcn</td><td>demo_vcn</td></tr><tr><td>Subnet Compartment</td><td>sandbox</td><td>sandbox</td></tr><tr><td>Subnet</td><td>Public Subnet-demo_vcn</td><td>Public Subnet-demo_vcn</td></tr><tr><td>Assign a public IP address</td><td>체크</td><td>체크</td></tr><tr><td>Choose SSH Key file</td><td>체크</td><td>체크</td></tr><tr><td>public key</td><td>id_rsa.pub</td><td>id_rsa.pub</td></tr></tbody></table></div><p>Compute 인스턴스 프로비저닝이 어려우실 경우 다음 문서를 참조하시기 바랍니다.
+- <a href=https://taewan.kim/oci_docs/10_quickstart/compute/basic_linux_vm/linux_vm_provisioning/>Oracle Linux VM 인스턴스 생성[↗NW]</a>
+참조: <strong>2.3 SSH 접속</strong> 절까지 수행</p><p>ssh 통신에 사용되는 SSH Key Pair(Public Key, Private Key)를 준비가 어려우실 경우 다음 문서를 참조하시기 바랍니다.
+- <a href=https://taewan.kim/oci_docs/98_misc_tips/ssh_key_pairs/>운영체제별 SSH Key Pair 준비[↗NW]</a></p><p>cluster_vm01와 cluster_vm02 인스턴스가 만들어지면 Compute 관리 페이지에 다음 이미지와 목록이 출력됩니다.</p><p><img alt decoding=async loading=lazy src=media/02-310.jpg></p><p>앞에서 생성한 Compute 인스턴스는 다음과 같은 공개 IP와 비공개 IP를 갖습니다. 이 IP 정보는 아래 설명에서 사용됩니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>인스턴스 이름</th><th>공개 IP 주소</th><th>비공개 IP 주소</th><th>서브넷</th></tr></thead><tbody><tr><td>cluster-vm01</td><td>150.136.62.165</td><td>10.0.0.27</td><td>Public Subnet-demo_vcn</td></tr><tr><td>cluster-vm02</td><td>150.136.53.151</td><td>10.0.0.28</td><td>Public Subnet-demo_vcn</td></tr></tbody></table></div><h3 id=2-포트-공개-설정>2. 포트 공개 설정</h3><p>OCFS2를 구성하기 위해서는 2개 포트를 공개해야 합니다. 7777과 3260입니다. 7777 포트는 OCFS2가 클러스터를 구성하기 위해서 사용하는 포트이고 3260은 Volume Gateway 포트입니다. 두 포트를 OCI Security List와 OS 방화벽에서 오픈합니다.</p><h4 id=security-list에서-포트-오픈>Security List에서 포트 오픈</h4><p>현재 사용하고 있는 demo_vcn의 Public Subnet-demo_vcn 서브넷에 기본적용되는 <strong>Default Security List for demo_vcn</strong> Security List에 다음 2개 룰을 추가합니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>포트</th><th>Stateless</th><th>Source Type</th><th>Source CIDR</th><th>IP Protocol</th><th>Source Port Range</th><th>Destination Port Range</th></tr></thead><tbody><tr><td>7777</td><td>체크X</td><td>CIDR</td><td>10.0.0.0/16</td><td>TCP</td><td>All</td><td>7777</td></tr><tr><td>3260</td><td>체크X</td><td>CIDR</td><td>10.0.0.0/16</td><td>TCP</td><td>All</td><td>3260</td></tr></tbody></table></div><p><strong>Default Security List for demo_vcn</strong> Security List에 2개 룰을 추가하는 것이 어려우실 경우 다음 문서를 참조하시기 바랍니다.</p><ul><li><a href=https://taewan.kim/oci_docs/10_quickstart/vcn/simple_vcn/#1-3-security-list%ec%97%90-secury-rule%ec%b6%94%ea%b0%80>1.3 Security List에 Secury Rule추가 [↗NW]</a></li></ul><p>2개 룰이 추가디면 <strong>Default Security List for demo_vcn</strong>의 Ingress Rules은 다음과 같은 형태가 됩니다.</p><p><img alt decoding=async loading=lazy src=media/03-020.jpg></p><h4 id=리눅스-방화벽-오픈>리눅스 방화벽 오픈</h4><p>cluster_vm01과 cluster_vm02에 ssh 접속한 후 다음 4개 명령을 실행하여 방화벽을 오픈합니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo firewall-cmd --zone=public --permanent --add-port=7777/tcp
+sudo firewall-cmd --zone=public --permanent --add-port=3260/tcp
+sudo firewall-cmd --complete-reload
+sudo firewall-cmd --info-zone public ##오픈 상태 확인
+</code></pre></div><p>다음 이미지는 cluster_vm01과 cluster_vm02에서 각각 위 4개 명령을 시행한 결과입니다.</p><p><img alt decoding=async loading=lazy src=media/04-320.jpg></p><h3 id=3-공유-block-volume-생성>3. 공유 Block Volume 생성</h3><p>cluster_vm01과 cluster_vm02에서 ocfs2로 클러스터를 구성하고 공유할 Block Storage를 생성할 차례입니다. Block Volues 관리 페이지에서 Block Volume을 생성합니다. Block Volues 관리 페이지 이동 메뉴 패스는 다음과 같습니다.</p><ul><li><strong>OCI 콘솔 왼쪽 위 햄버그 버튼</strong> >> <strong>Block Storage</strong> >> <strong>Block Volumes</strong></li></ul><p><img alt decoding=async loading=lazy src=media/05-010.jpg></p><p>Block Volume 관리 페이지에서 앞으로 생성할 Block Volume을 할당할 Compartment로 sandbox(root/sandbox)를 선택합니다. 그리고 “Create Block Volume” 버튼을 클릭합니다.</p><p><img alt decoding=async loading=lazy src=media/06-020.jpg></p><p>“Create Block Volume” 버튼을 클릭하면 __Create Block Volume” 생성 입력 폼이 나타납니다. 입력 폼에 다음과 같은 입력값을 설정합니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>입력 항목</th><th>설정값</th><th>설명</th></tr></thead><tbody><tr><td>Name</td><td>shared_volume</td><td></td></tr><tr><td>Create In Compartment</td><td>sandbox</td><td>Block Volume을 할당할 Compartment</td></tr><tr><td>Availability Domain</td><td>fttO:US-ASHBURN-AD-1</td><td>리전에 따라 달라지는 값입니다. 각 리전의 AD 1을 선택합니다.</td></tr><tr><td>Size(In GB)</td><td>1024</td><td>기본값인 1TB를 사용합니다.</td></tr><tr><td>Compartment For Backup Policies</td><td>sandbox</td><td></td></tr><tr><td>Backup Policy</td><td>Bronze</td><td>이 항목의 선택은 제약이 없습니다. 다른 값 선택이 앞으로 진행에 영향이 없습니다.</td></tr><tr><td>Volume Performance</td><td>Balanced</td><td>기본값을 사용합니다. 다른 값 선택이 앞으로 진행에 영향이 없습니다.</td></tr><tr><td>Encryption</td><td>Encrypt Using Oracle-Managed Keys</td><td>기본값을 사용합니다.</td></tr></tbody></table></div><p>위 입력값을 모두 입력하면 다음 이미지와 같은 상태가 됩니다. 입력을 마쳤으면 <strong>Create_Block_Volume</strong> 버튼을 클릭합니다.</p><p><img alt decoding=async loading=lazy src=media/07-040.jpg></p><h3 id=4-compute에-block-volume-연결>4. Compute에 Block Volume 연결</h3><p>cluster_vm01과 cluster_vm02에 앞에서 생성한 Block Volume을 연결합니다. “<strong>shared_volume</strong>” 상세 페이지에서 왼쪽 메뉴의 “<strong>Attached Instances</strong>” 링크를 클릭하고 “<strong>Attach to Instance</strong>” 버튼을 클릭합니다. 그리고 다음과 같은 설정을 통해서 Block Volume에 인스턴스를 추가합니다.</p><p><img alt decoding=async loading=lazy src=media/08-050.jpg></p><p>cluster_vm01과 cluster_vm02를 다음과 같은 설정으로 “<strong>shared_volume</strong>“에 등록합니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>설정 항목</th><th>cluster_vm01 설정값</th><th>cluster_vm02 설정값</th></tr></thead><tbody><tr><td>Attachment Type</td><td>ISCSI</td><td>ISCSI</td></tr><tr><td>Access Type</td><td>READ/WRITE SHARED</td><td>READ/WRITE SHARED</td></tr><tr><td>Settig Type</td><td>Select Instance</td><td>Select Instance</td></tr><tr><td>Choose Instance</td><td>cluster_vm01</td><td>cluster_vm02</td></tr><tr><td>Device Name</td><td>/dev/oracleoci/oraclevdb</td><td>/dev/oracleoci/oraclevdb</td></tr></tbody></table></div><p>위 설정으로 등록 창을 입력하면 다음과 같은 상태가 됩니다. 두 인스턴스를 지정하고 <strong>Attach</strong> 버튼을 클릭합니다.</p><p><img alt decoding=async loading=lazy src=media/09-060.jpg></p><p>Block Volume에 2개 인스턴스를 등록하면 다음과 같은 상태가 됩니다.</p><p><img alt decoding=async loading=lazy src=media/10-340.jpg></p><p>Block Volume 상세 페이지에 등록된 인스턴스 목록에서 각각 <strong>iSCSI Command & Information</strong> 메뉴를 실행하고 <strong>Attach Command</strong>를 복사합니다.</p><p><img alt decoding=async loading=lazy src=media/11-330.jpg></p><p>cluster_vm01과 cluster_vm02의 <strong>Attach Command</strong>는 다음과 같습니다.</p><ul><li>cluster-vm01</li></ul><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo iscsiadm -m node -o new -T iqn.2015-12.com.oracleiaas:84a47e02-9482-4040-8476-e46468941046 -p 169.254.2.2:3260
+sudo iscsiadm -m node -o update -T iqn.2015-12.com.oracleiaas:84a47e02-9482-4040-8476-e46468941046 -n node.startup -v automatic
+sudo iscsiadm -m node -T iqn.2015-12.com.oracleiaas:84a47e02-9482-4040-8476-e46468941046 -p 169.254.2.2:3260 -l
+</code></pre></div><ul><li>cluster-vm02</li></ul><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo iscsiadm -m node -o new -T iqn.2015-12.com.oracleiaas:84a47e02-9482-4040-8476-e46468941046 -p 169.254.2.2:3260
+sudo iscsiadm -m node -o update -T iqn.2015-12.com.oracleiaas:84a47e02-9482-4040-8476-e46468941046 -n node.startup -v automatic
+sudo iscsiadm -m node -T iqn.2015-12.com.oracleiaas:84a47e02-9482-4040-8476-e46468941046 -p 169.254.2.2:3260 -l
+</code></pre></div><p>cluster_vm01과 cluster_vm02에 ssh로 접속하고 위 명령을 각각 실행합니다. 위 명령을 각각 서버에서 실행한 후, fdisk 명령을 실행하면 공유 볼륨이 연결된 것을 확인할 수 있습니다. 다음 이미지는 cluster_vm01과 cluster_vm02에서 명령을 실행하고 fdisk 명령으로 shared_volume 인식을 확인하는 과정을 보여줍니다.</p><p><img alt decoding=async loading=lazy src=media/12-090.jpg></p><h3 id=5-2개-인스턴스에-ocfs2-설치-및-구성>5. 2개 인스턴스에 OCFS2 설치 및 구성</h3><p>cluster_vm01과 cluster_vm02에 ssh로 접속하고 다음 명령을 각각 실행하여 ocfs2-tools-devel와 ocfs2-tools 패키지를 설치합니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo yum install ocfs2-tools-devel ocfs2-tools -y
+</code></pre></div><p>cluster_vm01과 cluster_vm02에 다음 명령을 각각 수행하여 이름이 <strong>ociocfs2</strong>인 OCIFS2 클러스터를 만듭니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo o2cb add-cluster ociocfs2
+</code></pre></div><p>이제 클러스터에 2개 노드를 등록합니다. 형식은 다음과 같습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo o2cb add-node &lt;Cluster_NAME&gt; &lt;COMPUTE_NAME&gt; --ip &lt;PRIVATE_ID&gt;
+</code></pre></div><p>이 형식을 cluster_vm01과 cluster_vm02에 적용하면 다음과 같습니다. 다음 명령을 cluster_vm01과 cluster_vm02에서 각각 실행합니다. 아래 명령은 데모에서 사용하는 Private IP가 설정되어 있습니다. 이 명령를 사용하실 때 사용하시는 Compute 인스턴스의 Private IP로 수정하고 사용하시기 바랍니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo o2cb add-node ociocfs2 cluster-vm01 --ip 10.0.0.27
+sudo o2cb add-node ociocfs2 cluster-vm02 --ip 10.0.0.28
+</code></pre></div><p>OCFS2 클러스터 설정은 <strong>/etc/ocfs2/cluster.conf</strong> 파일에 저장됩니다.</p><p><img alt decoding=async loading=lazy src=media/13-350.jpg></p><p>OCFS2는 O2CB라는 클러스터 관리 컴포넌트로 5개의 시스템 서비스로 구성됩니다. 클러스터를 구성하기 위해서는 cluster_vm01과 cluster_vm02에서 O2CB를 동일하게 설정해야 합니다. O2CB 설정을 위하여 cluster_vm01과 cluster_vm02에서 각각 <strong>sudo /sbin/o2cb.init configure</strong> 명령을 실행합니다. “Cluster to start on boot (Enter “none” to clear)” 항목에 <strong>ociocfs2</strong>를 입력하는 것을 제외하면 모두 기본값을 설정합니다.(Just Enter)</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm01 ~]$ sudo /sbin/o2cb.init configure
+Configuring the O2CB driver.
+
+This will configure the on-boot properties of the O2CB driver.
+The following questions will determine whether the driver is loaded on
+boot.  The current values will be shown in brackets ('[]').  Hitting
+&lt;ENTER&gt; without typing an answer will keep that current value.  Ctrl-C
+will abort.
+
+Load O2CB driver on boot (y/n) [n]: y
+Cluster stack backing O2CB [o2cb]:
+Cluster to start on boot (Enter "none" to clear) [ocfs2]: ociocfs2
+Specify heartbeat dead threshold (&gt;=7) [31]:
+Specify network idle timeout in ms (&gt;=5000) [30000]:
+Specify network keepalive delay in ms (&gt;=1000) [2000]:
+Specify network reconnect delay in ms (&gt;=2000) [2000]:
+Writing O2CB configuration: OK
+checking debugfs...
+Loading stack plugin "o2cb": OK
+Loading filesystem "ocfs2_dlmfs": OK
+Creating directory '/dlm': OK
+Mounting ocfs2_dlmfs filesystem at /dlm: OK
+Setting cluster stack "o2cb": OK
+Registering O2CB cluster "ociocfs2": OK
+Setting O2CB cluster timeouts : OK
+[opc@cluster-vm01 ~]$
+</code></pre></div><p>cluster_vm01과 cluster_vm02에서 <strong>sudo /sbin/o2cb.init status</strong> 명령을 실행하면 OCFS2 클러스터 스텍 상태를 확인할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/14-360.jpg></p><p>cluster-vm01과 cluster-vm02 모두 클러스터 스택 중 O2CB heartbeat이 <strong>Not Active</strong> 상태입니다.</p><p>cluster_vm01과 cluster_vm02에서 <strong>Checking O2CB cluster “ociocfs2”</strong> 상태가 Offline인 것을 확인할 수 있습니다. Cluster Stack을 관리하는 명령은 다음과 같습니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>Cluster Stack 관리 명령</th><th>설명</th></tr></thead><tbody><tr><td>sudo /sbin/o2cb.init status</td><td>Cluster Stack 상태 확인</td></tr><tr><td>sudo /sbin/o2cb.init online</td><td>Cluster Stack 시작</td></tr><tr><td>sudo /sbin/o2cb.init offline</td><td>Cluster Stack 정지</td></tr><tr><td>sudo /sbin/o2cb.init unload</td><td>Cluster Stack 비활성화</td></tr></tbody></table></div><p>cluster_vm01과 cluster_vm02에서 다음 명령을 실행하여 o2cb와 ocfs2를 서비스에 등록합니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo systemctl enable o2cb
+sudo systemctl enable ocfs2
+</code></pre></div><p>위 명령은 다음과 같이 실행됩니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm01 ~]$ sudo systemctl enable o2cb
+Created symlink from /etc/systemd/system/multi-user.target.wants/o2cb.service to /usr/lib/systemd/system/o2cb.service.
+[opc@cluster-vm01 ~]$ sudo systemctl enable ocfs2
+Created symlink from /etc/systemd/system/multi-user.target.wants/ocfs2.service to /usr/lib/systemd/system/ocfs2.service.
+[opc@cluster-vm01 ~]$ 
+</code></pre></div><p>cluster_vm01과 cluster_vm02에서 다음 명령을 수행하여 OCFS2 클러스터를 위한 커널 설정을 합니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code># Define panic and panic_on_oops for cluster operation
+sudo sysctl kernel.panic=30
+sudo sysctl kernel.panic_on_oops=1
+</code></pre></div><p>위 명령은 다음과 같이 실행됩니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm01 ~]$ sudo sysctl kernel.panic=30
+kernel.panic = 30
+[opc@cluster-vm01 ~]$ sudo sysctl kernel.panic_on_oops=1
+kernel.panic_on_oops = 1
+[opc@cluster-vm01 ~]$
+</code></pre></div><p>cluster_vm01과 cluster_vm02에서 이 설정이 시스템 재시작 후에도 유지되도록 <strong>/etc/sysctl.conf</strong>파일 마지막에 다음 설정을 추가합니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code># Define panic and panic_on_oops for cluster operation
+kernel.panic=30
+kernel.panic_on_oops=1
+</code></pre></div><p><strong>/etc/sysctl.conf</strong> 파일을 수정한 결과는 다음과 같습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm01 ~]$ sudo vi /etc/sysctl.conf
+[opc@cluster-vm01 ~]$ sudo cat /etc/sysctl.conf
+# sysctl settings are defined through files in
+# /usr/lib/sysctl.d/, /run/sysctl.d/, and /etc/sysctl.d/.
+#
+# Vendors settings live in /usr/lib/sysctl.d/.
+# To override a whole file, create a new file with the same in
+# /etc/sysctl.d/ and put new settings there. To override
+# only specific settings, add a file with a lexically later
+# name in /etc/sysctl.d/ and put new settings there.
+#
+# For more information, see sysctl.conf(5) and sysctl.d(5).
+
+# Define panic and panic_on_oops for cluster operation
+kernel.panic=30
+kernel.panic_on_oops=1
+[opc@cluster-vm01 ~]$
+</code></pre></div><p>두 커널 파라미터의 의미는 다음과 같습니다.</p><div aria-label=표 class=table-scroll role=region tabindex=0><table><thead><tr><th>파라미터 이름</th><th>설명</th></tr></thead><tbody><tr><td>panic</td><td>panic이 발생한 후 지정한 시간 이후에 시스템을 리부팅, 초 단위 설정</td></tr><tr><td>panic_on_oops</td><td>1로 설정하면 Kernel OOPS가 발생 시스템 패닉으로 간주. panic에 설정된 시간 후에 리부팅</td></tr></tbody></table></div><h3 id=6-cluster-vm01-공유-볼륨-포맷-마운트>6. cluster-vm01 공유 볼륨 포맷/마운트</h3><p>이번 절은 cluster-vm01에만 적용하는 부분입니다. cluster-vm01에서 <strong>sudo lsblk -f</strong>을 실행하여 장치 파일 인식 상태를 확인할 수 있습니다. 현재 cluster-vm01에서는 block volume을 단순히 인식만 할 뿐입니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm01 ~]$ sudo lsblk -f
+NAME   FSTYPE LABEL UUID                                 MOUNTPOINT
+sdb
+sda
+├─sda2 swap         02789b15-4058-485e-86a6-38522a5c00c6 [SWAP]
+├─sda3 xfs          53bb89bf-50e3-4358-9f5e-e9c5ac8d535c /
+└─sda1 vfat         F831-6C7E                            /boot/efi
+[opc@cluster-vm01 ~]$
+</code></pre></div><p><strong>sudo fdisk /dev/sdb</strong> 명령을 실행하여 앞에서 추가한 Block Volume에 파티션을 설정합니다.</p><p><img alt decoding=async loading=lazy src=media/15-380.jpg></p><p><strong>sudo fdisk -l</strong> 명령을 실행하여 파티션 생성 결과를 확인합니다. 위 파티션 작업을 통해서 <strong>/dev/sdb1</strong>가 만들어 진 것을 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>opc@cluster-vm01 ~]$ sudo fdisk -l
+WARNING: fdisk GPT support is currently new, and therefore in an experimental phase. Use at your own discretion.
+
+Disk /dev/sda: 50.0 GB, 50010783744 bytes, 97677312 sectors
+Units = sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 4096 bytes
+I/O size (minimum/optimal): 4096 bytes / 1048576 bytes
+Disk label type: gpt
+Disk identifier: 23A7AABA-6B11-4E98-A2CE-4962B4F7BCC3
+
+
+#         Start          End    Size  Type            Name
+ 1         2048       411647    200M  EFI System      EFI System Partition
+ 2       411648     17188863      8G  Linux swap
+ 3     17188864     97675263   38.4G  Microsoft basic
+
+Disk /dev/sdb: 1099.5 GB, 1099511627776 bytes, 2147483648 sectors
+Units = sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 4096 bytes
+I/O size (minimum/optimal): 4096 bytes / 1048576 bytes
+Disk label type: dos
+Disk identifier: 0xcf42a827
+
+   Device Boot      Start         End      Blocks   Id  System
+/dev/sdb1            2048   104859647    52428800   83  Linux
+[opc@cluster-vm01 ~]$ sudo ls -al /dev/sd*
+brw-rw----. 1 root disk 8,  0  3월 10 08:11 /dev/sda
+brw-rw----. 1 root disk 8,  1  3월 10 08:11 /dev/sda1
+brw-rw----. 1 root disk 8,  2  3월 10 08:11 /dev/sda2
+brw-rw----. 1 root disk 8,  3  3월 10 08:11 /dev/sda3
+brw-rw----. 1 root disk 8, 16  3월 10 09:28 /dev/sdb
+brw-rw----. 1 root disk 8, 17  3월 10 09:28 /dev/sdb1
+[opc@cluster-vm01 ~]$
+</code></pre></div><p>다음 명령을 이용하여 /dev/sdb1 파티션을 ocfs2 타입으로 포맷합니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo mkfs.ocfs2 -L "ocfs2" /dev/sdb1
+</code></pre></div><p>위 명령을 실행하면 다음과 같은 결과가 출력됩니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm01 ~]$ sudo mkfs.ocfs2 -L "ocfs2" /dev/sdb1
+mkfs.ocfs2 1.8.6
+Cluster stack: classic o2cb
+Label: ocfs2
+Features: sparse extended-slotmap backup-super unwritten inline-data strict-journal-super xattr indexed-dirs refcount discontig-bg
+Block size: 4096 (12 bits)
+Cluster size: 4096 (12 bits)
+Volume size: 53687091200 (13107200 clusters) (13107200 blocks)
+Cluster groups: 407 (tail covers 11264 clusters, rest cover 32256 clusters)
+Extent allocator size: 8388608 (2 groups)
+Journal size: 268435456
+Node slots: 8
+Creating bitmaps: done
+Initializing superblock: done
+Writing system files: done
+Writing superblock: done
+Writing backup superblock: 3 block(s)
+Formatting Journals: done
+Growing extent allocator: done
+Formatting slot map: done
+Formatting quota files: done
+Writing lost+found: done
+mkfs.ocfs2 successful
+
+[opc@cluster-vm01 ~]$
+</code></pre></div><p><strong>sudo lsblk -f</strong> 명령으로 /dev/sdb1의 포맷 결과를 확인할 수 있습니다. /dev/sdb1는 ocfs2 포맷으로 포맷되었고, 레이블 명은 “ocfs2”입니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm01 ~]$ sudo lsblk -f
+NAME   FSTYPE LABEL UUID                                 MOUNTPOINT
+sdb
+└─sdb1 ocfs2  ocfs2 d40356de-ed1a-47a0-9866-86906bca7cba
+sda
+├─sda2 swap         02789b15-4058-485e-86a6-38522a5c00c6 [SWAP]
+├─sda3 xfs          53bb89bf-50e3-4358-9f5e-e9c5ac8d535c /
+└─sda1 vfat         F831-6C7E                            /boot/efi
+[opc@cluster-vm01 ~]$
+</code></pre></div><p>다음 명령으로 /dev/sdb1를 마운트할 디렉터리를 만듭니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo mkdir /u01
+</code></pre></div><p>그리고 <strong>sudo vi /etc/fstab</strong> 명령을 실행하고 다음 마운트 설정을 추가합니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>/dev/sdb1 /u01 ocfs2     _netdev,defaults   0 0 
+</code></pre></div><p><img alt decoding=async loading=lazy src=media/16-120.jpg></p><p>다음 명령으로 <strong>etc/fstab</strong>에 파일 시스템 정보를 마운트합니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo mount -a
+</code></pre></div><p>파일 시스템을 마운트하고 lsblk 명령으로 리눅스 볼륨 구성을 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm01 ~]$ sudo lsblk -f
+NAME   FSTYPE LABEL UUID                                 MOUNTPOINT
+sdb
+└─sdb1 ocfs2  ocfs2 d40356de-ed1a-47a0-9866-86906bca7cba /u01
+sda
+├─sda2 swap         02789b15-4058-485e-86a6-38522a5c00c6 [SWAP]
+├─sda3 xfs          53bb89bf-50e3-4358-9f5e-e9c5ac8d535c /
+└─sda1 vfat         F831-6C7E                            /boot/efi
+[opc@cluster-vm01 ~]$
+</code></pre></div><p><strong>/dev/sdb1</strong>이 <strong>/u01</strong>에 마운트된 것을 확인할 수 있습니다. cluster_vm01에서 “<strong>sudo /sbin/o2cb.init status</strong>” 명령을 실행하면 이제 OCFS2 클러스터 스택 상태를 확인할 수 있습니다. 클러스터 스택의 O2CB heartbeat이 “<strong>Active</strong>” 상태가 된 것을 확인할 수 있습니다.</p><p><img alt decoding=async loading=lazy src=media/17-390.jpg></p><h3 id=7-cluster-vm01-공유-볼륨-테스트>7. cluster-vm01 공유 볼륨 테스트</h3><p>다음과 같이 cluster-vm01에서 마운트한 공유 블록 스토리지에 파일을 쓰고 조회할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm01 ~]$ sudo cp /boot/vmlinuz* /u01
+[opc@cluster-vm01 ~]$ sudo ls -al /u01
+합계 28664
+drwxr-xr-x.  3 root root    3896  3월 10 10:10 .
+dr-xr-xr-x. 19 root root    4096  3월 10 09:53 ..
+drwxr-xr-x.  2 root root    3896  3월 10 09:47 lost+found
+-rwxr-xr-x.  1 root root 7534112  3월 10 10:10 vmlinuz-0-rescue-185a1faed8734f9d8fd4c288da75d2e4
+-rwxr-xr-x.  1 root root 7532256  3월 10 10:10 vmlinuz-0-rescue-33f2b4bac8b045d281f1e24789d4cb5b
+-rwxr-xr-x.  1 root root 6735520  3월 10 10:10 vmlinuz-3.10.0-1062.12.1.el7.x86_64
+-rwxr-xr-x.  1 root root 7532256  3월 10 10:10 vmlinuz-4.14.35-1902.10.8.el7uek.x86_64
+[opc@cluster-vm01 ~]$
+</code></pre></div><h3 id=8-cluster-vm02-공유-볼륨-마운트>8. cluster-vm02 공유 볼륨 마운트</h3><p>lsblk 명령으로 리눅스 볼륨 구성을 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm02 ~]$ sudo lsblk -f
+NAME   FSTYPE LABEL UUID                                 MOUNTPOINT
+sdb
+sda
+├─sda2 swap         02789b15-4058-485e-86a6-38522a5c00c6 [SWAP]
+├─sda3 xfs          53bb89bf-50e3-4358-9f5e-e9c5ac8d535c /
+└─sda1 vfat         F831-6C7E                            /boot/efi
+[opc@cluster-vm02 ~]$
+</code></pre></div><p>위 결과를 보면 cluster-vm02는 /dev/sdb의 파일 포맷과 레이블을 인식하지 못하고 있습니다. cluster-vm01에서 공유 볼륨을 파티션을 만들고 포맷헷지만, 이 정보를 cluster-vm02 커널은 아직 인식하지 못하는 상태입니다.</p><p>현재 사용 중인 HDD에 특정 파티션을 추가하거나 변형했을 때, 리눅스 커널은 사용 중인 디바이스 변경을 인식하지 못합니다. partprobe 명령은 운영 중인 파티션 정보를 커널에 업데이트 역할을 담당합니다. 다음과 같은 형식으로 사용됩니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo partprobe /디바이스명
+</code></pre></div><p>“<strong>partprobe</strong>“를 실행한 다음에 “<strong>sudo lsblk -f</strong>“를 실행하면 /dev/sdb1의 파일 시스템 타입과 레이블을 cluster-vm02 커널이 인식하는 것을 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm02 ~]$ sudo partprobe /dev/sdb
+[opc@cluster-vm02 ~]$ sudo lsblk -f
+NAME   FSTYPE LABEL UUID                                 MOUNTPOINT
+sdb
+└─sdb1 ocfs2  ocfs2 d40356de-ed1a-47a0-9866-86906bca7cba
+sda
+├─sda2 swap         02789b15-4058-485e-86a6-38522a5c00c6 [SWAP]
+├─sda3 xfs          53bb89bf-50e3-4358-9f5e-e9c5ac8d535c /
+└─sda1 vfat         F831-6C7E                            /boot/efi
+[opc@cluster-vm02 ~]$
+</code></pre></div><p>cluster-vm02에서 다음 명령으로 /dev/sdb1를 마운트할 디렉터리를 만듭니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo mkdir /u01
+</code></pre></div><p>그리고 <strong>sudo vi /etc/fstab</strong> 명령을 실행하고 다음 마운트 설정을 추가합니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>/dev/sdb1 /u01 ocfs2     _netdev,defaults   0 0 
+</code></pre></div><p><img alt decoding=async loading=lazy src=media/18-400.jpg></p><p>다음 명령으로 <strong>etc/fstab</strong>의 파일 시스템 정보를 마운트합니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>sudo mount -a
+</code></pre></div><p>파일 시스템을 마운트하고 lsblk 명령으로 리눅스 볼륨 구성을 확인할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[[opc@cluster-vm02 ~]$ sudo mount -a
+[opc@cluster-vm02 ~]$ sudo lsblk -f
+NAME   FSTYPE LABEL UUID                                 MOUNTPOINT
+sdb
+└─sdb1 ocfs2  ocfs2 d40356de-ed1a-47a0-9866-86906bca7cba /u01
+sda
+├─sda2 swap         02789b15-4058-485e-86a6-38522a5c00c6 [SWAP]
+├─sda3 xfs          53bb89bf-50e3-4358-9f5e-e9c5ac8d535c /
+└─sda1 vfat         F831-6C7E                            /boot/efi
+[opc@cluster-vm02 ~]$
+</code></pre></div><h3 id=9-cluster-vm02-공유-볼륨-테스트>9. cluster-vm02 공유 볼륨 테스트</h3><p>cluster-vm02에서 공유 볼륨인 /u01에 데이터를 쓰고 조회할 수 있습니다.</p><div class=code-block data-code-block data-language=text><div class=code-header><span>텍스트</span><button data-copy hidden type=button>복사</button><span class=sr-only data-copy-status role=status></span></div><pre class=code-scroll tabindex=0><code>[opc@cluster-vm02 ~]$ sudo mkdir /u01/demo
+[opc@cluster-vm02 ~]$ sudo cp /boot/vmlinuz* /u01/demo/
+[opc@cluster-vm02 ~]$ sudo ls -al /u01/demo/
+합계 28660
+drwxr-xr-x. 2 root root    3896  3월 10 11:05 .
+drwxr-xr-x. 4 root root    3896  3월 10 11:05 ..
+-rwxr-xr-x. 1 root root 7534112  3월 10 11:05 vmlinuz-0-rescue-185a1faed8734f9d8fd4c288da75d2e4
+-rwxr-xr-x. 1 root root 7532256  3월 10 11:05 vmlinuz-0-rescue-33f2b4bac8b045d281f1e24789d4cb5b
+-rwxr-xr-x. 1 root root 6735520  3월 10 11:05 vmlinuz-3.10.0-1062.12.1.el7.x86_64
+-rwxr-xr-x. 1 root root 7532256  3월 10 11:05 vmlinuz-4.14.35-1902.10.8.el7uek.x86_64
+[opc@cluster-vm02 ~]$
+</code></pre></div><h2 id=요약>요약</h2><p>OCI(Oracle Cloud Infrastructure)는 여러 Compute 인스턴스에 공유 스토리지를 구성하는 방법을 제공합니다. Block Storage를 여러 Compute 인스턴스에 연결하고 마운트하는 방식입니다.</p><p>여러 Compute 인스턴스가 특정 스토리지를 공유할 때, 안전한 데이터 관리를 위해서 I/O를 조율(Coodination)하는 Clusterwae가 필요합니다. OCI는 현재 OCSF2(Oracle Cluster File System Version 2), GlusterFS, IBM Spectrum Scale을 지원합니다.</p><p>이번 문서에서는 OCFS2를 이용하여 2개 Compute 인스턴스가 Block Volume을 공유하는 방법을 정리했습니다.</p><h2 id=참고자료>참고자료</h2><ul><li><a href=https://blogs.oracle.com/cloud-infrastructure/using-the-multi-attach-block-volume-feature-to-create-a-shared-file-system-on-oracle-cloud-infrastructure>[Oracle Blog]Using the Multiple-Instance Attach Block Volume Feature to Create a Shared File System on Oracle Cloud Infrastructure[↗NW]</a></li><li><a href=http://www.iorchard.net/docs/pengx2/pengx2_ocfs2.html>[한글블로그]OCFS2 Cluster 구성[↗NW]</a></li><li><a href="https://www.youtube.com/watch?v=Mw5LzHVX7AU%20">[Youtube]Configure and Test an OCFS2 Cluster with Oracle Linux on Oracle Cloud Infrastructure[↗NW]</a></li></ul></div></div><footer class=post-footer><nav class=post-tags aria-label="글 태그"><span aria-hidden=true>태그</span><ul class=card-tags><li><a href=/taewan-kim-site/tags/oci/ rel=tag>#OCI</a></li></ul></nav><section class=post-author aria-labelledby=post-author-name><img src=/taewan-kim-site/images/taewan-kim-author.jpg width=354 height=348 alt loading=lazy decoding=async><div><p class=post-author-label>작성자</p><h2 id=post-author-name>김태완</h2><p class=post-author-bio>1999년부터 Java, 미들웨어, 데이터베이스, 클라우드, 인공지능 기술을 다뤄 왔습니다. 이 블로그에는 클라우드, 데이터 플랫폼, 생성형 AI와 에이전트를 다루며 얻은 경험을 기록합니다.</p><a class=post-author-email href=mailto:iamtaewan@gmail.com>iamtaewan@gmail.com</a></div></section><aside class=post-note aria-labelledby=post-note-title><h2 id=post-note-title>개인 견해 안내</h2><p>이 저작물은 Oracle과 관계없이 개인으로서 개인의 시간을 할애하여 작성된 글 입니다. 본 글의 내용, 입장, 예측은 Oracle을 공식적으로 절대 대변하지 않습니다.</p></aside><nav class=post-neighbors aria-label="이전 및 다음 글"><a rel=prev href=/taewan-kim-site/cloud/oci_cloud_shell/><span>← 이전 글</span><strong>OCI Cloud Shell: 브라우저 기반 가상 터미널</strong></a>
+<a rel=next href=/taewan-kim-site/cloud/setup_hangul_font_on_data_science/><span>다음 글 →</span><strong>OCI Data Science 한글 폰트 설정</strong></a></nav></footer></article></main><script type=module src=/taewan-kim-site/js/code.4b997e3250f176ec063cd05364f0a80a9d71ed56883fc1d72c97622e13583494.js integrity="sha256-S5l+MlDxduwGPNBTZPCoCp1x7VaIP8HXLJdiLhNYNJQ="></script><footer class=site-footer><div class="shell footer-inner"><a class=footer-brand href=/taewan-kim-site/>taewan.kim</a><nav class="social-nav footer-social" aria-label="외부 채널"><ul class=social-links><li><a class=social-link href=https://www.youtube.com/channel/UCo32ifcqG3i56nIjS2YtRIw><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M23.5 6.2a3 3 0 00-2.1-2.1c-1.9-.5-9.4-.5-9.4-.5s-7.5.0-9.4.5A3 3 0 00.5 6.2C0 8.1.0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5.0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+<span>YouTube</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://github.com/hi-taewan><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0A8 8 0 005.47 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.49.06-.48.06-.48.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95.0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12.0.0.67-.21 2.2.82a7.7 7.7.0 012-.27c.68.0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15.0 3.07-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.14.46.55.38A8 8 0 008 0z"/></svg>
+<span>GitHub</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li><li><a class=social-link href=https://x.com/iamtaewan><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-6.8 7.8 8 12.2h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7 6-6.7zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></svg>
+<span>X</span>
+<span class=social-arrow aria-hidden=true>↗</span></a></li></ul></nav><span>© 2026 김태완</span></div></footer></body></html>

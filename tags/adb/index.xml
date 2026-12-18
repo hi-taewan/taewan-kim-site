@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>ADB on taewan.kim</title><link>https://hi-taewan.github.io/taewan-kim-site/tags/adb/</link><description>Recent content in ADB on taewan.kim</description><generator>Hugo</generator><language>ko-KR</language><lastBuildDate>Tue, 01 Dec 2020 21:01:25 +0900</lastBuildDate><atom:link href="https://hi-taewan.github.io/taewan-kim-site/tags/adb/index.xml" rel="self" type="application/rss+xml"/><item><title>OCI ADB 튜토리얼-01.프로비저닝</title><link>https://hi-taewan.github.io/taewan-kim-site/cloud/oci_adb_tutorial_01_provisioning/</link><pubDate>Tue, 01 Dec 2020 21:01:25 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/cloud/oci_adb_tutorial_01_provisioning/</guid><description>&lt;p&gt;&lt;img src="https://hi-taewan.github.io/taewan-kim-site/cloud/oci_adb_tutorial_01_provisioning/post-cover.webp" alt="OCI Autonomous Database 프로비저닝 튜토리얼"&gt;&lt;/p&gt;
+&lt;p&gt;Oracle Cloud Infrastructure(OCI)의 Autonomous Database(ADB)는 Exadata 기반의 자율 운영 데이터베이스 서비스입니다. 시스템 및 데이터베이스 관리자의 운영 부담을 줄이면서 기존 Oracle Database 사용 경험을 클라우드에서 이어갈 수 있도록 설계되었습니다.&lt;/p&gt;
+&lt;p&gt;ADB 인스턴스를 생성할 때는 데이터베이스의 워크로드와 배포 인프라를 선택합니다. 이 글에서는 OCI 콘솔에서 트랜잭션 처리용 Autonomous Transaction Processing(ATP) 인스턴스를 공유 인프라에 생성하는 절차를 살펴봅니다.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;이 실습은 2020년 OCI Free Trial 환경에서 진행했습니다. 아래 메뉴, 제공 옵션, 리소스 범위는 당시 기준입니다. 생성 예시에서는 Always Free를 해제했습니다.&lt;/p&gt;</description></item><item><title>OCI ADB 인스턴스로 새로운 ADB 데이터베이스 복제</title><link>https://hi-taewan.github.io/taewan-kim-site/cloud/oci_adb_refreshable_clone/</link><pubDate>Sun, 15 Nov 2020 21:20:25 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/cloud/oci_adb_refreshable_clone/</guid><description>&lt;p&gt;OCI Autonomous Database 서비스(이하 OCI ADB)는 데이터베이스 데이터를 그대로 복제하여 새로운 데이터베이스를 생성하는 데이터베이스 복제(Clone) 기능을 제공합니다. 데이터베이스를 운영하다 보면 다양한 이유로 복제 데이터베이스를 만들 필요가 있습니다. 원본 데이터베이스를 일회성 복제하는 것으로 끝날 수도 있지만, 때로는 복제한 데이터베이스가 계속 원본 데이터베이스와 동기화돼야 하는 경우도 있습니다. OCI ADB는 전체 데이터베이스를 복제하는 “&lt;strong&gt;Full Clone&lt;/strong&gt;“과 지속해서 원본 데이터베이스의 변경분을 동기화하는 “&lt;strong&gt;Refreshable Clone&lt;/strong&gt;“을 모두 지원합니다.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;이 문서는 작성일(2020.11.15)을 기준으로 OCI Autonomous Database의 데이터베이스 복제 기능을 소개합니다. &lt;strong&gt;시점에 따라서 해당 기능은 변경되거나 업그레이드 될 수 있습니다.&lt;/strong&gt; 문서를 확인하실 때 기준일을 고려해 주시기 바랍니다. 해당 기능에 대한 정확한 최신 정보는 “&lt;strong&gt;참고문서&lt;/strong&gt;” 링크를 참조하시기 바랍니다.&lt;/p&gt;</description></item><item><title>Oracle ADW 인스턴스 프로비저닝</title><link>https://hi-taewan.github.io/taewan-kim-site/cloud/provisioning_adw/</link><pubDate>Sat, 24 Nov 2018 01:17:05 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/cloud/provisioning_adw/</guid><description>&lt;figure&gt;
+&lt;img alt="Oracle ADW 인스턴스 프로비저닝" decoding="async" loading="lazy" src="media/01-post.jpg"/&gt;
+&lt;/figure&gt;
+&lt;p&gt;Oracle Cloud는 Data Warehouse(DW) 서비스로 Oracle Autonomous Data Warehouse Cloud Service(ADWC)를 제공합니다. 기존에 DW 역할을 수행하는 서비스입니다.&lt;/p&gt;
+&lt;p&gt;최근에 오라클은 Autonomous 서비스를 강조하고 있습니다. 오라클이 말하는 Autonomous 서비스는 Advanced PaaS라고 생각하시면 됩니다. 기존에 PaaS가 인프라 접근 제한하고 서비스 공급자가 서비스의 전반적인 사항을 관리한다는 의미를 강조한 형태라면 Autonomous는 고도화된 PaaS의 성격을 갖습니다. Autonomous 서비스 관리형 서비스외에 성능 및 운영의 더 높은 수준의 자율운영을 강조한 서비스입니다. 최근에 Oracle Cloud는 기존의 PaaS 서비스를 Autonomous 서비스로 전환하는 작업에 집중하고 있습니다.&lt;/p&gt;</description></item><item><title>Oracle ADB와 Big Data의 오브젝트 스토리지 연계</title><link>https://hi-taewan.github.io/taewan-kim-site/cloud/integrating_adw_bdc_os/</link><pubDate>Sat, 31 Mar 2018 08:05:14 +0900</pubDate><guid>https://hi-taewan.github.io/taewan-kim-site/cloud/integrating_adw_bdc_os/</guid><description>&lt;figure&gt;
+&lt;img alt="Oracle Autonomous Data Warehouse와 Big Data의 오브젝트 스토리지 연계" decoding="async" loading="lazy" src="media/01-head.jpg"/&gt;
+&lt;/figure&gt;
+&lt;p&gt;본 문서는 오라클 공식 블로그의 포스트의 번역입니다.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;ul&gt;
+&lt;li&gt;원문: &lt;a href="https://blogs.oracle.com/bigdata/integrating-autonomous-data-warehouse-big-data-object-storage"&gt;https://blogs.oracle.com/bigdata/integrating-autonomous-data-warehouse-big-data-object-storage&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;제목: Integrating Autonomous Data Warehouse and Big Data Using Object Storage&lt;/li&gt;
+&lt;li&gt;작성자: Peter Jeffcock (Big Data Product Marketing)&lt;/li&gt;
+&lt;li&gt;작성일: 2018.03.27&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;문서를 시작하기 전에 주요 단어를 정리합니다.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Oracle Autonomous Data Warehouse
+
+&lt;ul&gt;
+&lt;li&gt;오라클 자율 주행 Data warehouse용 데이터베이스 서비스. 일반적으로 ADWC로 부릅니다. ADWC는 주행의 개념을 도입한 오라클 클라우드 기술의 첫 번째 데이터베이스 클라우드 서비스입니다. Oracle ADWC는 차세대 오라클 자율 데이터베이스 기술로 만들어 졌으며, 인공지능을 활용하여 탁월한 안정성과 성능을 제공합니다. 탄력적으로 CPU을 조절(확대/축소)하는 기능을 제공합니다. 필요에 따라서 서비스를 종료하고 사용하는 on-demand 방식의 사용이 가능합니다.&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;
+&lt;li&gt;Oracle Big Data Cloud
+
+&lt;ul&gt;
+&lt;li&gt;오라클 클라우드의 하둡 서비스입니다. 일반적으로 Oracle BDC라고 부릅니다. 오라클 클라우드는 빅데이터 서비스로 2가지 서비스를 제공합니다. 전용 서버 개념이 강한 Oracle Big Data Cloud Service와 가상 머신(VM)을 기반으로하는 Oracle Big Data Cloud 입니다. 본문에서 언급한 Oracle Big Data Cloud는 VM 기반의 Hadoop 서비스입니다. 호튼웍스 기반의 패키지로 구성되며, Spark 1.6 버전과 Spark 2.2 버전을 선택할 수 있습니다. 또한 Zeppline이 설치되어 있습니다. 관련 URL: &lt;a href="https://cloud.oracle.com/en_US/big-data-cloud"&gt;https://cloud.oracle.com/en_US/big-data-cloud&lt;/a&gt;&lt;br/&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr/&gt;
+&lt;p&gt;&lt;a href="https://www.oracle.com/database/data-warehouse/index.html"&gt;Oracle Autonomous Data Warehouse&lt;/a&gt;(이하 Oracle ADWC)에 저장된 데이터를 이용하여 비즈니스 환경을 분석하고 관리할 수 있습니다. 이밖에도 잠재적인 가치를 갖는 많은 다른 데이터&lt;sup id="fnref:1"&gt;&lt;a href="#fn:1"&gt;1&lt;/a&gt;&lt;/sup&gt;도 존재합니다. &lt;a href="https://cloud.oracle.com/en_US/big-data-cloud"&gt;Oracle Big Data Cloud&lt;/a&gt;를 이용하여 이런 유형의 데이터를 저장하고 처리할 수 있습니다. 이렇게 처리된 데이터를 ADWC에 적재하고 쿼리로 질의할 수 있습니다. 이 두 서비스의 통합 지점은 &lt;a href="https://cloud.oracle.com/storage/object-storage/features"&gt;오브젝트 스토리지&lt;/a&gt;(Object Storage)입니다.&lt;/p&gt;</description></item></channel></rss>
